@@ -3,7 +3,7 @@ foot
 waybar
 mako-notifier
 hyprlock
-swaybg
+hypridle
 xwayland
 wireplumber
 # niri's default volume, media and brightness keys call these and wpctl

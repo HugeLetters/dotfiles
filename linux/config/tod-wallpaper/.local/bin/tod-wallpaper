@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
 """Time-of-day wallpaper for niri and hyprlock.
 
-Points current.jpg at the picture for the sun's position. With --apply, also
-restarts swaybg when the picture changed (hyprlock re-reads it by itself).
-Pick a set by writing its folder name to ~/.config/tod-wallpaper/set.
+Points current.jpg at the picture for the sun's position.
+  --apply  also cross-fade the desktop and a running hyprlock, if the picture changed
+  --show   draw current.jpg without a fade (used when awww-daemon starts)
+Pick a set by writing its folder name to ~/.config/tod-wallpaper/set. A set has
+dawn, day, dusk and night; "morning" and "afternoon" are optional.
 Location is the time zone's reference city (/usr/share/zoneinfo/zone1970.tab).
 """
-import datetime as dt, math, os, re, subprocess, sys
+import datetime as dt, math, os, re, subprocess, sys, time
 from pathlib import Path
 
 base = Path.home() / ".local/share/tod-wallpaper"
 conf = Path.home() / ".config/tod-wallpaper/set"
+awww = str(Path.home() / ".local/bin/awww")
+# awww compounds its fade steps, so 30 here shows as about 5 s of visible change
+FADE_SECONDS = 30
 
 
 def location():
@@ -25,8 +30,8 @@ def location():
     return 0.0, 0.0
 
 
-def elevation(t, lat, lon):
-    """Sun height in degrees (NOAA approximation, good to about 1 degree)."""
+def sun(t, lat, lon):
+    """Sun height, hour angle and half-day angle in degrees (NOAA approximation)."""
     n = (t - dt.datetime(2000, 1, 1, 12, tzinfo=dt.timezone.utc)).total_seconds() / 86400
     g = math.radians(357.529 + 0.98560028 * n)
     lam = math.radians(280.459 + 0.98564736 * n + 1.915 * math.sin(g) + 0.020 * math.sin(2 * g))
@@ -34,28 +39,56 @@ def elevation(t, lat, lon):
     ra = math.atan2(math.cos(eps) * math.sin(lam), math.cos(lam))
     dec = math.asin(math.sin(eps) * math.sin(lam))
     ha = math.radians((18.697374558 + 24.06570982441908 * n) * 15 + lon) - ra
+    ha = math.atan2(math.sin(ha), math.cos(ha))
     la = math.radians(lat)
-    return math.degrees(math.asin(math.sin(la) * math.sin(dec) + math.cos(la) * math.cos(dec) * math.cos(ha)))
+    e = math.asin(math.sin(la) * math.sin(dec) + math.cos(la) * math.cos(dec) * math.cos(ha))
+    half = math.acos(max(-1.0, min(1.0, -math.tan(la) * math.tan(dec))))
+    return math.degrees(e), math.degrees(ha), math.degrees(half)
 
 
 def phase(t, lat, lon):
-    e = elevation(t, lat, lon)
-    if e > 10:
-        return "day"
+    e, ha, half = sun(t, lat, lon)
     if e < -6:
         return "night"
-    return "dawn" if elevation(t + dt.timedelta(minutes=10), lat, lon) > e else "dusk"
+    if ha < 0 and e < 8:
+        return "dawn"
+    if ha > 0 and e < 2:
+        return "dusk"
+    # Position in the day: -1 sunrise, 0 solar noon, 1 sunset
+    x = ha / half if half else 0
+    return "morning" if x < -0.35 else "afternoon" if x > 0.35 else "day"
 
 
-name = conf.read_text().strip() if conf.exists() else "lakeside"
-now = dt.datetime.now(dt.timezone.utc)
-want = base / name / f"{phase(now, *location())}.jpg"
-link = base / "current.jpg"
-changed = not link.is_symlink() or os.readlink(link) != str(want)
-if changed:
-    tmp = base / ".current.tmp"
-    tmp.unlink(missing_ok=True)
-    tmp.symlink_to(want)
-    tmp.replace(link)
-if changed and "--apply" in sys.argv:
-    subprocess.run(["systemctl", "--user", "try-restart", "tod-wallpaper-bg.service"], check=True)
+def picture(name, ph):
+    p = base / name / f"{ph}.jpg"
+    return p if p.exists() else base / name / "day.jpg"
+
+
+def draw(path, *transition):
+    subprocess.run([awww, "img", *transition, str(path)], check=True)
+
+
+def main():
+    link = base / "current.jpg"
+    name = conf.read_text().strip() if conf.exists() else "mix"
+    want = picture(name, phase(dt.datetime.now(dt.timezone.utc), *location()))
+    changed = not link.is_symlink() or os.readlink(link) != str(want)
+    if changed:
+        tmp = base / ".current.tmp"
+        tmp.unlink(missing_ok=True)
+        tmp.symlink_to(want)
+        tmp.replace(link)
+    if "--show" in sys.argv:
+        for _ in range(100):
+            if subprocess.run([awww, "query"], capture_output=True).returncode == 0:
+                break
+            time.sleep(0.1)
+        draw(want, "--transition-type", "none")
+    elif changed and "--apply" in sys.argv:
+        subprocess.run(["pkill", "-USR2", "-x", "hyprlock"])  # reload with its own fade
+        if subprocess.run(["systemctl", "--user", "-q", "is-active", "tod-wallpaper-bg.service"]).returncode == 0:
+            draw(want, "--transition-type", "fade", "--transition-duration", str(FADE_SECONDS), "--transition-fps", "60")
+
+
+if __name__ == "__main__":
+    main()

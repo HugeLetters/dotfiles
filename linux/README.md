@@ -9,6 +9,8 @@ Ubuntu 26.04 on Btrfs, with the [niri](https://github.com/niri-wm/niri) 26.04 co
 | niri | compositor, built from its tag | [config/niri](config/niri/.config/niri/config.kdl): Mac-style touchpad; Mod+T terminal, Mod+D or Mod+Space launcher, Super+Alt+L lock |
 | Vicinae | Raycast-like launcher | [config/vicinae](config/vicinae/.config/vicinae/settings.json): telemetry off |
 | hyprlock | lock screen | [config/hypr](config/hypr/.config/hypr/hyprlock.conf) |
+| hypridle | dims after 4 min, locks after 5, turns the display off after 7; locks before sleep | [config/hypridle](config/hypridle) |
+| awww | draws the wallpaper and cross-fades between pictures | built from its tag |
 | tod-wallpaper | desktop and lock wallpaper that follows the sun | [config/tod-wallpaper](config/tod-wallpaper) |
 | foot, waybar, mako | terminal, bar, notifications | stock, no config yet |
 | xwayland-satellite | X11 apps under niri | built from its tag |
@@ -26,7 +28,7 @@ Ubuntu 26.04 on Btrfs, with the [niri](https://github.com/niri-wm/niri) 26.04 co
 |---|---|
 | `apt` | installs [packages/apt.txt](packages/apt.txt) |
 | `flatpak` | installs [packages/flatpak.txt](packages/flatpak.txt) and makes Zen the default browser |
-| `build` | builds niri and xwayland-satellite ([packages/other.md](packages/other.md)) |
+| `build` | builds niri, xwayland-satellite and awww ([packages/other.md](packages/other.md)) |
 | `vicinae` | installs Vicinae under `~/.local` |
 | `stow` | symlinks `config/*` into `$HOME` with GNU stow; a file already there is renamed to `*.pre-dotfiles` |
 | `wallpapers` | downloads and renders the [wallpapers](wallpapers/sources.md) |
@@ -39,6 +41,6 @@ The script was written from a working machine and hasn't been run on a fresh ins
 
 ## Other
 
-- Pick the wallpaper set: `echo coast > ~/.config/tod-wallpaper/set` (or `lakeside`).
+- Pick the wallpaper set: `echo coast > ~/.config/tod-wallpaper/set` (`mix` by default, `lakeside` or `coast`). The change shows at the next timer run.
 - Vicinae rewrites `settings.json` when you change settings in its window, so check `git diff` afterwards.
 - [scripts/touchpad-rate](scripts/touchpad-rate) measures the touchpad's report rate (run with sudo).

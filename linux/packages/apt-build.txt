@@ -1,4 +1,4 @@
-# build dependencies of niri and xwayland-satellite
+# build dependencies of niri, xwayland-satellite and awww
 build-essential
 clang
 pkg-config
@@ -17,3 +17,5 @@ libpango1.0-dev
 libdisplay-info-dev
 libxcb1-dev
 libxcb-cursor-dev
+liblz4-dev
+wayland-protocols

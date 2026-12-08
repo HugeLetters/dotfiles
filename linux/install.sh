@@ -7,6 +7,7 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 src="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles-src"
 niri_tag=v26.04
 satellite_tag=v0.8.3
+awww_tag=v0.12.1
 all_steps=(apt flatpak build vicinae stow wallpapers services system)
 
 say() { printf '\n== %s\n' "$*"; }
@@ -51,6 +52,12 @@ step_build() {
     cargo install --locked --git https://github.com/Supreeeme/xwayland-satellite --tag "$satellite_tag" --root "$root"
     sudo install -Dm755 "$root/bin/xwayland-satellite" /usr/local/bin/xwayland-satellite
   fi
+
+  if [[ $("$HOME/.local/bin/awww" --version 2>/dev/null) != *"${awww_tag#v}"* ]]; then
+    [[ -d $src/awww ]] || git clone --depth 1 --branch "$awww_tag" https://codeberg.org/LGFae/awww "$src/awww"
+    (cd "$src/awww" && cargo build --release --locked)
+    install -Dm755 -t "$HOME/.local/bin" "$src/awww/target/release/awww" "$src/awww/target/release/awww-daemon"
+  fi
 }
 
 step_vicinae() {
@@ -86,7 +93,7 @@ step_services() {
   systemctl --user daemon-reload
   # niri's config starts waybar; the packaged unit would start a second one
   systemctl --user mask waybar.service
-  systemctl --user enable tod-wallpaper-bg.service tod-wallpaper.timer
+  systemctl --user enable tod-wallpaper-bg.service tod-wallpaper.timer hypridle.service
   if [[ -x $HOME/.local/bin/vicinae ]]; then
     systemctl --user enable vicinae.service
   fi
