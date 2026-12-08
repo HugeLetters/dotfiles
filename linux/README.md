@@ -12,7 +12,8 @@ Ubuntu 26.04 on Btrfs, with the [niri](https://github.com/niri-wm/niri) 26.04 co
 | hypridle | dims after 4 min, locks after 5, turns the display off after 7; locks before sleep | [config/hypridle](config/hypridle) |
 | awww | draws the wallpaper and cross-fades between pictures | built from its tag |
 | tod-wallpaper | desktop and lock wallpaper that follows the sun | [config/tod-wallpaper](config/tod-wallpaper) |
-| foot, waybar, mako | terminal, bar, notifications | stock, no config yet |
+| shell | own Quickshell bar, notifications and control centre; first draft, not started at login yet | [shell](shell/README.md) |
+| foot, waybar, mako | terminal, bar, notifications (until the shell replaces waybar and mako) | stock, no config yet |
 | xwayland-satellite | X11 apps under niri | built from its tag |
 | Zen Browser | default browser (Flatpak) | [extensions policy](system/README.md) |
 | snapper, grub-btrfs | Btrfs snapshots, bootable from GRUB | [system/](system/README.md) |
