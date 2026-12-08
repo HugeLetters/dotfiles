@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.bak
+*.bak-*
+*.orig
+*.pre-dotfiles
+*.jpg
+*.png
+*.mp4
+*.webm

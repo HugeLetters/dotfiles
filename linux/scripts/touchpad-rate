@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+# Move one finger in circles on the touchpad for 5 s; prints the report rate in Hz.
+import struct, time, statistics, sys, re
+def find():
+    blk = open("/proc/bus/input/devices").read().split("\n\n")
+    for b in blk:
+        if "Touchpad" in b:
+            return "/dev/input/" + re.search(r"(event\d+)", b).group(1)
+dev = sys.argv[1] if len(sys.argv) > 1 else find()
+fmt = "llHHi"; size = struct.calcsize(fmt)
+ts = []; end = None
+print("Move a finger on the touchpad now (5 s)...", flush=True)
+with open(dev, "rb") as f:
+    while True:
+        sec, usec, typ, code, val = struct.unpack(fmt, f.read(size))
+        if typ == 0 and code == 0:  # SYN_REPORT
+            t = sec + usec / 1e6
+            ts.append(t); end = end or t + 5
+            if t > end: break
+d = [b - a for a, b in zip(ts, ts[1:]) if b - a < 0.05]
+print(f"{len(d)} reports, median interval {statistics.median(d)*1000:.1f} ms = {1/statistics.median(d):.0f} Hz, p95 {sorted(d)[int(len(d)*.95)]*1000:.1f} ms")

@@ -1,0 +1,9 @@
+[Unit]
+Description=Check the time-of-day wallpaper every 5 minutes
+PartOf=graphical-session.target
+
+[Timer]
+OnCalendar=*:0/5
+
+[Install]
+WantedBy=graphical-session.target

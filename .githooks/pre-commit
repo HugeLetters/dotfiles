@@ -1,0 +1,5 @@
+#!/bin/sh
+# Blocks a commit that contains a secret. Enable once per clone:
+#   git config core.hooksPath .githooks
+# "protect" also works with the older gitleaks that Ubuntu packages
+exec gitleaks protect --staged --redact --verbose

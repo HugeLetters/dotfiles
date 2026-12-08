@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Time-of-day wallpaper for niri and hyprlock.
+
+Points current.jpg at the picture for the sun's position. With --apply, also
+restarts swaybg when the picture changed (hyprlock re-reads it by itself).
+Pick a set by writing its folder name to ~/.config/tod-wallpaper/set.
+Location is the time zone's reference city (/usr/share/zoneinfo/zone1970.tab).
+"""
+import datetime as dt, math, os, re, subprocess, sys
+from pathlib import Path
+
+base = Path.home() / ".local/share/tod-wallpaper"
+conf = Path.home() / ".config/tod-wallpaper/set"
+
+
+def location():
+    tz = os.path.realpath("/etc/localtime").split("zoneinfo/")[-1]
+    for line in open("/usr/share/zoneinfo/zone1970.tab"):
+        f = line.split("\t")
+        if len(f) > 2 and f[2].strip() == tz:
+            m = re.match(r"([+-])(\d\d)(\d\d)(?:\d\d)?([+-])(\d{3})(\d\d)", f[1])
+            s1, d1, m1, s2, d2, m2 = m.groups()
+            return (int(s1 + "1") * (int(d1) + int(m1) / 60),
+                    int(s2 + "1") * (int(d2) + int(m2) / 60))
+    return 0.0, 0.0
+
+
+def elevation(t, lat, lon):
+    """Sun height in degrees (NOAA approximation, good to about 1 degree)."""
+    n = (t - dt.datetime(2000, 1, 1, 12, tzinfo=dt.timezone.utc)).total_seconds() / 86400
+    g = math.radians(357.529 + 0.98560028 * n)
+    lam = math.radians(280.459 + 0.98564736 * n + 1.915 * math.sin(g) + 0.020 * math.sin(2 * g))
+    eps = math.radians(23.439)
+    ra = math.atan2(math.cos(eps) * math.sin(lam), math.cos(lam))
+    dec = math.asin(math.sin(eps) * math.sin(lam))
+    ha = math.radians((18.697374558 + 24.06570982441908 * n) * 15 + lon) - ra
+    la = math.radians(lat)
+    return math.degrees(math.asin(math.sin(la) * math.sin(dec) + math.cos(la) * math.cos(dec) * math.cos(ha)))
+
+
+def phase(t, lat, lon):
+    e = elevation(t, lat, lon)
+    if e > 10:
+        return "day"
+    if e < -6:
+        return "night"
+    return "dawn" if elevation(t + dt.timedelta(minutes=10), lat, lon) > e else "dusk"
+
+
+name = conf.read_text().strip() if conf.exists() else "lakeside"
+now = dt.datetime.now(dt.timezone.utc)
+want = base / name / f"{phase(now, *location())}.jpg"
+link = base / "current.jpg"
+changed = not link.is_symlink() or os.readlink(link) != str(want)
+if changed:
+    tmp = base / ".current.tmp"
+    tmp.unlink(missing_ok=True)
+    tmp.symlink_to(want)
+    tmp.replace(link)
+if changed and "--apply" in sys.argv:
+    subprocess.run(["systemctl", "--user", "try-restart", "tod-wallpaper-bg.service"], check=True)

@@ -1,0 +1,28 @@
+# niri session
+foot
+waybar
+mako-notifier
+hyprlock
+swaybg
+xwayland
+wireplumber
+# niri's default volume, media and brightness keys call these and wpctl
+brightnessctl
+playerctl
+fonts-font-awesome
+xdg-desktop-portal-gnome
+xdg-desktop-portal-gtk
+gnome-keyring
+
+# used by install.sh and the scripts
+curl
+jq
+git
+make
+stow
+flatpak
+python3
+ffmpeg
+imagemagick
+# the repo's pre-commit check
+gitleaks

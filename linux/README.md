@@ -1,0 +1,44 @@
+# linux
+
+Ubuntu 26.04 on Btrfs, with the [niri](https://github.com/niri-wm/niri) 26.04 compositor.
+
+## What's in it
+
+| Piece | Used for | Config |
+|---|---|---|
+| niri | compositor, built from its tag | [config/niri](config/niri/.config/niri/config.kdl): Mac-style touchpad; Mod+T terminal, Mod+D or Mod+Space launcher, Super+Alt+L lock |
+| Vicinae | Raycast-like launcher | [config/vicinae](config/vicinae/.config/vicinae/settings.json): telemetry off |
+| hyprlock | lock screen | [config/hypr](config/hypr/.config/hypr/hyprlock.conf) |
+| tod-wallpaper | desktop and lock wallpaper that follows the sun | [config/tod-wallpaper](config/tod-wallpaper) |
+| foot, waybar, mako | terminal, bar, notifications | stock, no config yet |
+| xwayland-satellite | X11 apps under niri | built from its tag |
+| Zen Browser | default browser (Flatpak) | [extensions policy](system/README.md) |
+| snapper, grub-btrfs | Btrfs snapshots, bootable from GRUB | [system/](system/README.md) |
+
+## Install
+
+```sh
+./install.sh              # every step, in order
+./install.sh stow         # or only the steps you name
+```
+
+| Step | Does |
+|---|---|
+| `apt` | installs [packages/apt.txt](packages/apt.txt) |
+| `flatpak` | installs [packages/flatpak.txt](packages/flatpak.txt) and makes Zen the default browser |
+| `build` | builds niri and xwayland-satellite ([packages/other.md](packages/other.md)) |
+| `vicinae` | installs Vicinae under `~/.local` |
+| `stow` | symlinks `config/*` into `$HOME` with GNU stow; a file already there is renamed to `*.pre-dotfiles` |
+| `wallpapers` | downloads and renders the [wallpapers](wallpapers/sources.md) |
+| `services` | enables the user services |
+| `system` | copies [system/](system/README.md) files with sudo, asking before each |
+
+Running it again is safe: finished work is skipped. Log out and pick **Niri** on the login screen.
+
+The script was written from a working machine and hasn't been run on a fresh install.
+
+## Other
+
+- Pick the wallpaper set: `echo coast > ~/.config/tod-wallpaper/set` (or `lakeside`).
+- Vicinae rewrites `settings.json` when you change settings in its window, so check `git diff` afterwards.
+- [scripts/touchpad-rate](scripts/touchpad-rate) measures the touchpad's report rate (run with sudo).

@@ -1,0 +1,6 @@
+# from Flathub, system-wide
+app.zen_browser.zen
+com.valvesoftware.SteamLink
+it.mijorus.smile
+org.kde.kdenlive
+org.kde.krita

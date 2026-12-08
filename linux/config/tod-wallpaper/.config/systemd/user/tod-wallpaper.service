@@ -1,0 +1,6 @@
+[Unit]
+Description=Switch the time-of-day wallpaper if the phase changed
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/tod-wallpaper --apply

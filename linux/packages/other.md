@@ -1,0 +1,10 @@
+# Software that isn't packaged
+
+[install.sh](../install.sh) installs each of these.
+
+| What | Version | How |
+|---|---|---|
+| [niri](https://github.com/niri-wm/niri) | tag `v26.04` | `cargo build --release`, then the binary and session files go into `/usr/local`, `/etc/systemd/user` and `/usr/share/wayland-sessions` |
+| [xwayland-satellite](https://github.com/Supreeeme/xwayland-satellite) | tag `v0.8.3` | `cargo install`, binary copied to `/usr/local/bin` |
+| [Vicinae](https://docs.vicinae.com/install/script) | latest (0.31 when written) | its install script with `--prefix ~/.local` |
+| [grub-btrfs](https://github.com/Antynea/grub-btrfs) | main branch | `make install` |

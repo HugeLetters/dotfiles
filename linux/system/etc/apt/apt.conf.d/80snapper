@@ -1,0 +1,2 @@
+DPkg::Pre-Invoke  { "if [ -x /usr/bin/snapper ] && [ -e /etc/snapper/configs/root ]; then snapper -c root create -t pre -p -c number -d apt > /run/snapper-apt.num 2>/dev/null || true; fi"; };
+DPkg::Post-Invoke { "if [ -s /run/snapper-apt.num ]; then snapper -c root create -t post -c number --pre-number $(cat /run/snapper-apt.num) -d apt >/dev/null 2>&1 || true; rm -f /run/snapper-apt.num; fi"; };

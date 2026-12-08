@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+# Sets up the machine described in README.md. Safe to run again.
+# Usage: ./install.sh [step...]
+set -euo pipefail
+
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+src="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles-src"
+niri_tag=v26.04
+satellite_tag=v0.8.3
+all_steps=(apt flatpak build vicinae stow wallpapers services system)
+
+say() { printf '\n== %s\n' "$*"; }
+ask() {
+  local reply
+  read -r -p "$1 [y/N] " reply
+  [[ $reply == [yY]* ]]
+}
+list() { grep -vE '^[[:space:]]*(#|$)' "$here/packages/$1"; }
+
+step_apt() {
+  sudo apt-get update
+  list apt.txt | xargs sudo apt-get install -y
+}
+
+step_flatpak() {
+  sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+  list flatpak.txt | xargs sudo flatpak install -y --noninteractive --or-update flathub
+  xdg-settings set default-web-browser app.zen_browser.zen.desktop
+}
+
+step_build() {
+  list apt-build.txt | xargs sudo apt-get install -y
+  command -v cargo >/dev/null || export PATH="$HOME/.cargo/bin:$PATH"
+  cargo --version >/dev/null 2>&1 || rustup default stable
+  mkdir -p "$src"
+
+  if [[ $(niri --version 2>/dev/null) != *"(${niri_tag})"* ]]; then
+    [[ -d $src/niri ]] || git clone --depth 1 --branch "$niri_tag" https://github.com/niri-wm/niri "$src/niri"
+    (cd "$src/niri" && cargo build --release --locked)
+    local res=$src/niri/resources
+    sudo install -Dm755 "$src/niri/target/release/niri" /usr/local/bin/niri
+    sudo install -Dm755 "$res/niri-session" /usr/local/bin/niri-session
+    sudo install -Dm644 "$res/niri.desktop" /usr/share/wayland-sessions/niri.desktop
+    sudo install -Dm644 "$res/niri-portals.conf" /usr/local/share/xdg-desktop-portal/niri-portals.conf
+    sudo install -Dm644 "$res/niri.service" /etc/systemd/user/niri.service
+    sudo install -Dm644 "$res/niri-shutdown.target" /etc/systemd/user/niri-shutdown.target
+  fi
+
+  if [[ ! -x /usr/local/bin/xwayland-satellite ]]; then
+    local root=$src/xwayland-satellite
+    cargo install --locked --git https://github.com/Supreeeme/xwayland-satellite --tag "$satellite_tag" --root "$root"
+    sudo install -Dm755 "$root/bin/xwayland-satellite" /usr/local/bin/xwayland-satellite
+  fi
+}
+
+step_vicinae() {
+  [[ -x $HOME/.local/bin/vicinae ]] && return
+  local dir
+  dir=$(mktemp -d)
+  curl -fsSL https://vicinae.com/install -o "$dir/vicinae-install.sh"
+  bash "$dir/vicinae-install.sh" --prefix "$HOME/.local"
+  rm -r "$dir"
+}
+
+step_stow() {
+  local pkg file target
+  for pkg in "$here"/config/*/; do
+    pkg=${pkg%/}
+    # stow refuses to replace real files, so move them aside first
+    while IFS= read -r -d '' file; do
+      target=$HOME/${file#"$pkg"/}
+      if [[ -e $target && ! $target -ef $file ]]; then
+        mv -v "$target" "$target.pre-dotfiles"
+      fi
+    done < <(find "$pkg" -type f -not -path '*/__pycache__/*' -print0)
+    # --no-folding: link files, not folders, so apps don't write into the repo
+    stow --no-folding --restow --ignore='__pycache__' --dir="$here/config" --target="$HOME" "${pkg##*/}"
+  done
+}
+
+step_wallpapers() {
+  "$here/scripts/fetch-wallpapers.sh"
+}
+
+step_services() {
+  systemctl --user daemon-reload
+  # niri's config starts waybar; the packaged unit would start a second one
+  systemctl --user mask waybar.service
+  systemctl --user enable tod-wallpaper-bg.service tod-wallpaper.timer
+  if [[ -x $HOME/.local/bin/vicinae ]]; then
+    systemctl --user enable vicinae.service
+  fi
+}
+
+step_system() {
+  local sys=$here/system
+
+  if [[ -e /sys/devices/platform/AMDI0010:03 ]] && ask "Keep the touchpad's I2C controller awake (udev rule)?"; then
+    sudo install -m644 "$sys/etc/udev/rules.d/90-touchpad-i2c-no-autosuspend.rules" /etc/udev/rules.d/
+    sudo udevadm control --reload
+    sudo udevadm trigger --subsystem-match=platform
+  fi
+
+  if [[ $(findmnt -no FSTYPE /) == btrfs ]] && ask "Set up snapper snapshots, also taken around apt runs?"; then
+    sudo apt-get install -y snapper btrfs-progs inotify-tools
+    local name path
+    for name in root home; do
+      path=/
+      if [[ $name == home ]]; then
+        path=/home
+        [[ $(findmnt -no FSTYPE /home) == btrfs ]] || continue
+      fi
+      sudo test -e "/etc/snapper/configs/$name" || sudo snapper -c "$name" create-config "$path"
+      sudo install -m640 "$sys/etc/snapper/configs/$name" "/etc/snapper/configs/$name"
+    done
+    sudo install -m644 "$sys/etc/apt/apt.conf.d/80snapper" /etc/apt/apt.conf.d/
+    sudo systemctl enable --now snapper-timeline.timer snapper-cleanup.timer
+
+    if [[ ! -x /usr/bin/grub-btrfsd ]] && ask "Add snapshots to the GRUB menu (grub-btrfs)?"; then
+      mkdir -p "$src"
+      [[ -d $src/grub-btrfs ]] || git clone --depth 1 https://github.com/Antynea/grub-btrfs "$src/grub-btrfs"
+      sudo make -C "$src/grub-btrfs" install
+      sudo systemctl enable --now grub-btrfsd.service
+    fi
+  fi
+
+  local policy=var/lib/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable/policies/policies.json
+  if ask "Install Zen's extensions policy?"; then
+    sudo install -Dm644 "$sys/$policy" "/$policy"
+  fi
+}
+
+[[ $EUID -ne 0 ]] || { echo "Run as your own user; the script calls sudo itself." >&2; exit 1; }
+steps=("$@")
+((${#steps[@]})) || steps=("${all_steps[@]}")
+for step in "${steps[@]}"; do
+  [[ " ${all_steps[*]} " == *" $step "* ]] || { echo "Unknown step: $step (one of: ${all_steps[*]})" >&2; exit 1; }
+done
+for step in "${steps[@]}"; do
+  say "$step"
+  "step_$step"
+done

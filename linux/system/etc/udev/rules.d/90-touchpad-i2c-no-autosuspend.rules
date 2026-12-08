@@ -1,0 +1,4 @@
+# Keep the touchpad's I2C controller (ELAN071A on AMDI0010:03) out of runtime suspend,
+# so the first touch after a pause doesn't wait for the controller to wake.
+# Undo: sudo rm this file && echo auto | sudo tee /sys/devices/platform/AMDI0010:03/power/control
+ACTION=="add|change", SUBSYSTEM=="platform", KERNEL=="AMDI0010:03", ATTR{power/control}="on"

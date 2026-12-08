@@ -1,0 +1,13 @@
+[Unit]
+Description=Time-of-day desktop wallpaper (swaybg)
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=NIRI_SOCKET
+
+[Service]
+ExecStartPre=%h/.local/bin/tod-wallpaper
+ExecStart=/usr/bin/swaybg -m fill -i %h/.local/share/tod-wallpaper/current.jpg
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target
