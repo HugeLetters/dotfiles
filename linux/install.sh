@@ -21,6 +21,8 @@ list() { grep -vE '^[[:space:]]*(#|$)' "$here/packages/$1"; }
 step_apt() {
   sudo apt-get update
   list apt.txt | xargs sudo apt-get install -y
+  # brightnessctl writes the backlight as the video group; takes effect after a reboot
+  sudo usermod -aG video "$USER"
 }
 
 step_flatpak() {

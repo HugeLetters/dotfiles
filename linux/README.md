@@ -26,7 +26,7 @@ Ubuntu 26.04 on Btrfs, with the [niri](https://github.com/niri-wm/niri) 26.04 co
 
 | Step | Does |
 |---|---|
-| `apt` | installs [packages/apt.txt](packages/apt.txt) |
+| `apt` | installs [packages/apt.txt](packages/apt.txt) and adds you to the `video` group for the brightness keys (reboot to apply) |
 | `flatpak` | installs [packages/flatpak.txt](packages/flatpak.txt) and makes Zen the default browser |
 | `build` | builds niri, xwayland-satellite and awww ([packages/other.md](packages/other.md)) |
 | `vicinae` | installs Vicinae under `~/.local` |
