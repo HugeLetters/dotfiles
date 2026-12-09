@@ -14,7 +14,7 @@ Ubuntu 26.04 on Btrfs, with the [niri](https://github.com/niri-wm/niri) 26.04 co
 | tod-wallpaper | desktop and lock wallpaper that follows the sun | [config/tod-wallpaper](config/tod-wallpaper) |
 | shell | own Quickshell bar, notifications and control centre; niri starts it at login with `shell-start`, which runs `qs` from `~/.local/opt/quickshell` | [shell](shell/README.md), [config/shell](config/shell) |
 | Quickshell | runtime of the shell, built from its tag | [packages/other.md](packages/other.md) |
-| foot | terminal | stock, no config yet |
+| Ghostty | terminal (apt, Ubuntu archive); foot stays installed as a fallback | [config/ghostty](config/ghostty/.config/ghostty/config): no theme or font yet |
 | xwayland-satellite | X11 apps under niri | built from its tag |
 | Zen Browser | default browser (Flatpak) | [extensions policy](system/README.md) |
 | snapper, grub-btrfs | Btrfs snapshots, bootable from GRUB | [system/](system/README.md) |

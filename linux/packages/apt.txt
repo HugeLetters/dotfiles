@@ -1,5 +1,5 @@
 # niri session
-foot
+ghostty
 # waybar and mako-notifier stay installed so going back to them is one revert; the shell replaced them
 waybar
 mako-notifier
