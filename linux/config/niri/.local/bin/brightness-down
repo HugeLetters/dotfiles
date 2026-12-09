@@ -1,23 +1,28 @@
 #!/usr/bin/env bash
-# Brightness down; a fresh press at the floor turns the screen off (like a Mac).
-# The key is bound with repeat=false, so holding it steps down once and never blanks the screen.
+# Brightness down. Holding the key dims down to the floor (about 1%) and stays there;
+# a separate fresh press at the floor turns the screen off (like a Mac).
+# Key-repeat is told from a fresh press by the gap since the previous call: repeats come every
+# 1000/repeat-rate ms (40 ms by default), a fresh press after a release comes later than that.
 # Input wakes the monitors by itself. Brightness stays at the floor; brightness-up steps up from there.
 set -u
 floor=655   # raw value, about 1% of 65535; keep in sync with config.kdl
-min_gap=0.4 # seconds the floor must have been reached before another press blanks the screen
-state=${XDG_RUNTIME_DIR:-/tmp}/brightness-floor-at
+cfg=${XDG_CONFIG_HOME:-$HOME/.config}/niri/config.kdl
+state=${XDG_RUNTIME_DIR:-/tmp}/brightness-down-last
+
+# niri's repeat-rate (default 25/s) sets the repeat interval; a gap above the threshold is a fresh press.
+rate=$(sed -n 's/^[[:space:]]*repeat-rate[[:space:]]\{1,\}\([0-9]\{1,\}\).*/\1/p' "$cfg" 2>/dev/null | head -n1)
+(( ${rate:-0} > 0 )) || rate=25
+thr=$(( 3000 / rate )); (( thr < 200 )) && thr=200   # ms
+
+now=$(date +%s%N)
+last=0; [[ -r $state ]] && last=$(<"$state")
+[[ $last =~ ^[0-9]+$ ]] || last=0
+echo "$now" >"$state"
+gap=$(( (now - last) / 1000000 ))
 
 cur=$(brightnessctl --class=backlight -m | cut -d, -f3)
 if (( cur > floor )); then
   brightnessctl --class=backlight --min-value="$floor" set 5%- >/dev/null
-  cur=$(brightnessctl --class=backlight -m | cut -d, -f3)
-  (( cur <= floor )) && date +%s.%N >"$state" || rm -f "$state"
-  exit 0
-fi
-
-now=$(date +%s.%N)
-if [[ -r $state ]] && awk -v n="$now" -v t="$(<"$state")" -v g="$min_gap" 'BEGIN{exit !(n-t>=g)}'; then
+elif (( gap > thr )); then
   niri msg action power-off-monitors
-else
-  echo "$now" >"$state"   # floor just reached, or pressed again within min_gap
 fi
