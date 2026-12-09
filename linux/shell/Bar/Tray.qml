@@ -19,6 +19,8 @@ Row {
             id: item
             required property SystemTrayItem modelData
 
+            // Passive items stay hidden (SNI spec); reacts to status changes.
+            visible: modelData.status !== Status.Passive
             width: 18
             height: 18
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
