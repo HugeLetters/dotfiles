@@ -12,8 +12,9 @@ Ubuntu 26.04 on Btrfs, with the [niri](https://github.com/niri-wm/niri) 26.04 co
 | hypridle | dims after 4 min, locks after 5, turns the display off after 7; locks before sleep | [config/hypridle](config/hypridle) |
 | awww | draws the wallpaper and cross-fades between pictures | built from its tag |
 | tod-wallpaper | desktop and lock wallpaper that follows the sun | [config/tod-wallpaper](config/tod-wallpaper) |
-| shell | own Quickshell bar, notifications and control centre; first draft, not started at login yet | [shell](shell/README.md) |
-| foot, waybar, mako | terminal, bar, notifications (until the shell replaces waybar and mako) | stock, no config yet |
+| shell | own Quickshell bar, notifications and control centre; niri starts it at login with `shell-start`, which runs `qs` from `~/.local/opt/quickshell` | [shell](shell/README.md), [config/shell](config/shell) |
+| Quickshell | runtime of the shell, built from its tag | [packages/other.md](packages/other.md) |
+| foot | terminal | stock, no config yet |
 | xwayland-satellite | X11 apps under niri | built from its tag |
 | Zen Browser | default browser (Flatpak) | [extensions policy](system/README.md) |
 | snapper, grub-btrfs | Btrfs snapshots, bootable from GRUB | [system/](system/README.md) |
@@ -30,15 +31,20 @@ Ubuntu 26.04 on Btrfs, with the [niri](https://github.com/niri-wm/niri) 26.04 co
 | `apt` | installs [packages/apt.txt](packages/apt.txt) and adds you to the `video` group for the brightness keys (reboot to apply) |
 | `flatpak` | installs [packages/flatpak.txt](packages/flatpak.txt) and makes Zen the default browser |
 | `build` | builds niri, xwayland-satellite and awww ([packages/other.md](packages/other.md)) |
+| `quickshell` | builds Quickshell 0.3 into `~/.local/opt/quickshell` (`qs`), with the packages from [packages/apt-quickshell.txt](packages/apt-quickshell.txt) |
 | `vicinae` | installs Vicinae under `~/.local` |
 | `stow` | symlinks `config/*` into `$HOME` with GNU stow; a file already there is renamed to `*.pre-dotfiles` |
 | `wallpapers` | downloads and renders the [wallpapers](wallpapers/sources.md) |
-| `services` | enables the user services |
+| `services` | enables the user services; masks `waybar.service` and `mako.service` so only the shell runs |
 | `system` | copies [system/](system/README.md) files with sudo, asking before each |
 
 Running it again is safe: finished work is skipped. Log out and pick **Niri** on the login screen.
 
 The script was written from a working machine and hasn't been run on a fresh install.
+
+## Back to waybar and mako
+
+waybar and mako stay installed (`packages/apt.txt`). Revert the commit that switched to the shell, then `systemctl --user unmask mako.service`, restow, and start `waybar` and `mako`. The D-Bus override in [config/shell](config/shell) goes with the revert.
 
 ## Other
 

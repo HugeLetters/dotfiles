@@ -1,0 +1,7 @@
+# Same file name as the packaged /usr/share/dbus-1/services/fr.emersion.mako.service, so this one wins.
+# Without it, the first notification sent while the shell isn't running would start mako,
+# and mako would then keep org.freedesktop.Notifications away from the shell.
+# To go back to mako: delete this file (unstow "shell") and start mako.
+[D-BUS Service]
+Name=org.freedesktop.Notifications
+Exec=/bin/false

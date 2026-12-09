@@ -8,7 +8,8 @@ src="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles-src"
 niri_tag=v26.04
 satellite_tag=v0.8.3
 awww_tag=v0.12.1
-all_steps=(apt flatpak build vicinae stow wallpapers services system)
+quickshell_tag=v0.3.2
+all_steps=(apt flatpak build quickshell vicinae stow wallpapers services system)
 
 say() { printf '\n== %s\n' "$*"; }
 ask() {
@@ -62,6 +63,21 @@ step_build() {
   fi
 }
 
+step_quickshell() {
+  # Not packaged for Ubuntu; the shell in shell/ needs Quickshell 0.3 and runs it as `qs`
+  [[ $("$HOME/.local/opt/quickshell/bin/qs" --version 2>/dev/null) == *"${quickshell_tag#v}"* ]] && return
+  list apt-quickshell.txt | xargs sudo apt-get install -y
+  mkdir -p "$src"
+  [[ -d $src/quickshell ]] || git clone --depth 1 --branch "$quickshell_tag" https://github.com/quickshell-mirror/quickshell "$src/quickshell"
+  (
+    cd "$src/quickshell"
+    cmake -GNinja -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX="$HOME/.local/opt/quickshell" -DCRASH_HANDLER=OFF
+    cmake --build build
+    cmake --install build
+  )
+  ln -sf quickshell "$HOME/.local/opt/quickshell/bin/qs"
+}
+
 step_vicinae() {
   [[ -x $HOME/.local/bin/vicinae ]] && return
   local dir
@@ -93,8 +109,9 @@ step_wallpapers() {
 
 step_services() {
   systemctl --user daemon-reload
-  # niri's config starts waybar; the packaged unit would start a second one
-  systemctl --user mask waybar.service
+  # niri's config starts the shell (shell-start) instead; packaged units of the old bar and notifiers
+  # would start a second one, and mako would take org.freedesktop.Notifications from the shell
+  systemctl --user mask waybar.service mako.service
   systemctl --user enable tod-wallpaper-bg.service tod-wallpaper.timer hypridle.service
   if [[ -x $HOME/.local/bin/vicinae ]]; then
     systemctl --user enable vicinae.service

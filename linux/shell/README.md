@@ -1,10 +1,10 @@
 # shell
 
-A [Quickshell](https://quickshell.org) shell for niri: a top bar, notifications and a control centre. Meant to replace waybar and mako. Locking stays with hyprlock and hypridle; the shell has no lock screen.
+A [Quickshell](https://quickshell.org) shell for niri: a top bar, notifications and a control centre. Replaces waybar and mako; niri starts it at login (`shell-start`). Locking stays with hyprlock and hypridle; the shell has no lock screen.
 
 The first draft started from [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell) v2.1.2 (MIT, see [CREDITS.md](CREDITS.md)). Upstream changes aren't merged in.
 
-## Try it next to waybar and mako
+## Run by hand
 
 Needs Quickshell 0.3 (`qs`). From a terminal inside the niri session:
 
@@ -12,7 +12,7 @@ Needs Quickshell 0.3 (`qs`). From a terminal inside the niri session:
 qs -p ~/projects/dotfiles/linux/shell
 ```
 
-Its bar appears under waybar; Ctrl+C stops it. While mako runs, mako keeps the notifications: this shell's notification server waits and takes over only once mako exits.
+Ctrl+C stops it. If mako (or anything else) owns the notifications bus, it keeps the notifications: this shell's notification server waits and takes over only once mako exits.
 
 To screenshot it without touching the session (headless sway as the display, real data from niri and D-Bus):
 

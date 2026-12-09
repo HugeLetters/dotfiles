@@ -9,3 +9,4 @@
 | [awww](https://codeberg.org/LGFae/awww) | tag `v0.12.1` | `cargo build --release`, `awww` and `awww-daemon` copied to `~/.local/bin` |
 | [Vicinae](https://docs.vicinae.com/install/script) | latest (0.31 when written) | its install script with `--prefix ~/.local` |
 | [grub-btrfs](https://github.com/Antynea/grub-btrfs) | main branch | `make install` |
+| [Quickshell](https://github.com/quickshell-mirror/quickshell) | tag `v0.3.2` | `cmake` build into `~/.local/opt/quickshell`; `qs` links to its binary |

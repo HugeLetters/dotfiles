@@ -267,16 +267,16 @@ layout {
 // which may be more convenient to use.
 // See the binds section below for more spawn examples.
 
-// This line starts waybar, a commonly used bar for Wayland compositors.
-spawn-at-startup "waybar"
+// Own Quickshell shell: bar, notifications, control centre (linux/shell). Replaces waybar and mako.
+// To go back: spawn-at-startup "waybar" and "mako", see UNINSTALL.md.
+spawn-at-startup "shell-start"
 
 // X11 apps run through xwayland-satellite; niri starts it on demand when an X11 app connects.
 xwayland-satellite {
     path "/usr/local/bin/xwayland-satellite"
 }
 
-// Notification daemon (desktop notifications are dropped without one).
-spawn-at-startup "mako"
+// Notifications come from the shell above (it owns org.freedesktop.Notifications).
 
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
