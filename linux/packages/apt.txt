@@ -27,3 +27,5 @@ ffmpeg
 imagemagick
 # the repo's pre-commit check
 gitleaks
+# polkit authentication agent (niri has none; App Center/snap prompts need it)
+policykit-1-gnome

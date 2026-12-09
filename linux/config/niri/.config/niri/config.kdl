@@ -271,6 +271,10 @@ layout {
 // To go back: spawn-at-startup "waybar" and "mako", see UNINSTALL.md.
 spawn-at-startup "shell-start"
 
+// Polkit auth agent: without one, password prompts (App Center, snap, pkexec) cannot appear.
+// Could later be replaced by a Quickshell-provided agent.
+spawn-at-startup "/usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1"
+
 // X11 apps run through xwayland-satellite; niri starts it on demand when an X11 app connects.
 xwayland-satellite {
     path "/usr/local/bin/xwayland-satellite"
