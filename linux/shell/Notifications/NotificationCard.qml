@@ -8,11 +8,19 @@ import qs.Widgets
 
 // One notification: icon or image, app, summary, body, actions, close button.
 // Click runs the default action. `flat` is the history look inside the control centre.
+// With `swipeable`, a drag to the right past a third of the width slides it off and
+// emits `swiped`; a shorter drag springs back.
 Rectangle {
     id: root
 
     required property var notification
     property bool flat: false
+    property bool swipeable: false
+    signal swiped
+
+    // How far the card is dragged to the right, in pixels.
+    property real offset: 0
+    property bool leaving: false
     readonly property string imageSource: {
         const n = notification;
         if (!n)
@@ -29,11 +37,66 @@ Rectangle {
     color: flat ? Theme.raised : Theme.surface
     border.color: notification?.urgency === 2 ? Theme.danger : flat ? "transparent" : Theme.border
     border.width: Theme.borderWidth
+    opacity: 1 - 0.7 * Math.min(1, offset / Math.max(1, width))
+    transform: Translate {
+        x: root.offset
+    }
+
+    NumberAnimation {
+        id: settle
+        target: root
+        property: "offset"
+        duration: Theme.durSlide
+        easing.type: Easing.OutCubic
+        onFinished: {
+            if (root.leaving)
+                root.swiped();
+        }
+    }
 
     MouseArea {
+        id: mouse
+
+        // Pointer x where the press started, in the card's unmoved coordinates.
+        property real startX: 0
+        property real startOffset: 0
+        property bool swiping: false
+
         anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        onClicked: Notifications.activate(root.notification)
+        cursorShape: swiping ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+        preventStealing: true
+        onPressed: m => {
+            settle.stop();
+            swiping = false;
+            startOffset = root.offset;
+            startX = m.x + root.offset;
+        }
+        onPositionChanged: m => {
+            if (!root.swipeable || root.leaving)
+                return;
+            const dx = m.x + root.offset - startX;
+            if (!swiping && Math.abs(dx) > 8)
+                swiping = true;
+            if (swiping)
+                root.offset = Math.max(0, startOffset + dx);
+        }
+        onReleased: {
+            if (!swiping)
+                return;
+            root.leaving = root.offset > root.width / 3;
+            settle.to = root.leaving ? root.width + 2 * Theme.padding : 0;
+            settle.start();
+        }
+        onCanceled: {
+            if (!root.leaving) {
+                settle.to = 0;
+                settle.start();
+            }
+        }
+        onClicked: {
+            if (!swiping && !root.leaving)
+                Notifications.activate(root.notification);
+        }
     }
 
     RowLayout {

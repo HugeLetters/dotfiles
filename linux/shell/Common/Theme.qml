@@ -47,6 +47,7 @@ Singleton {
 
     readonly property int durFast: t.durFast
     readonly property int durNormal: t.durNormal
+    readonly property int durSlide: t.durSlide
 
     // Returns false for an unknown name and leaves the theme as it was.
     function set(newName: string): bool {

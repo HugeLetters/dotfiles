@@ -9,6 +9,12 @@ import qs.Widgets
 // Panel in the top-right corner, under the bar: quick tiles, sliders, media,
 // notifications, power. A layer-shell surface rather than an xdg popup, so it also opens
 // from IPC without a click first. Clicking outside or Esc closes it.
+//
+// Two surfaces: a transparent full-screen catcher for the click outside, and the panel.
+// niri stacks surfaces of one layer in no fixed order, so the panel sits a layer higher
+// (Overlay) to stay above the catcher. The panel takes the keyboard exclusively: with
+// on-demand focus, a click made niri move keyboard focus, and Qt then cancelled that
+// click, so neither the panel nor the catcher ever saw it finish.
 Scope {
     id: root
 
@@ -26,7 +32,7 @@ Scope {
         value: root.detail === "bt"
     }
 
-    // Transparent full-screen catcher behind the panel; exists only while it's open.
+    // Transparent full-screen catcher below the panel; exists only while it's open.
     PanelWindow {
         screen: root.screen
         anchors {
@@ -60,8 +66,8 @@ Scope {
         implicitHeight: Math.min(body.implicitHeight + 2 * Theme.padding, (root.screen?.height ?? 1000) - Theme.barHeight - 16)
         color: "transparent"
         exclusionMode: ExclusionMode.Normal
-        WlrLayershell.layer: WlrLayer.Top
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
         WlrLayershell.namespace: "hl-shell-controlcenter"
 
     Rectangle {

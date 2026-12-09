@@ -38,7 +38,8 @@ var base = {
 
     // motion: keep it short and cheap (60 Hz iGPU); 0 turns animation off
     durFast: 90,
-    durNormal: 150
+    durNormal: 150,
+    durSlide: 200
 };
 
 var themes = {

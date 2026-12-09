@@ -27,7 +27,7 @@ A `theme set` given to the preview is saved like any other.
 | Piece | Shows | Input |
 |---|---|---|
 | Bar | niri workspaces of its output, clock, tray, network, Bluetooth, volume, unread notifications, battery | click a workspace to focus it; click the status group to open the control centre; scroll on it for volume; tray: left click activates, right click opens the app's menu |
-| Notifications | pop-ups top right, up to 4; critical ones stay until dismissed; the rest hide after the app's timeout (6 s by default, paused while the pointer is on them) and stay in the control centre | click runs the default action; action buttons; × dismisses |
+| Notifications | pop-ups top right, up to 4, sliding in from the right edge and out to it (200 ms); critical ones stay until dismissed; the rest hide after the app's timeout (6 s by default, paused while the pointer is on them) and stay in the control centre | click runs the default action; action buttons; × dismisses; drag right past a third of the width hides the pop-up (it stays in the control centre), a shorter drag springs back |
 | Control centre | battery, session buttons, Wi-Fi, Bluetooth, do not disturb, power profile, output and mic volume, output device, media player, notification history | Esc or a click outside closes it; log out, restart and power off need a second click |
 
 Lock in the control centre runs `loginctl lock-session`, which hypridle answers with hyprlock.
@@ -82,7 +82,7 @@ The copy was 1542 files and 47 MB; this is 44 files and 200 KB. Kept, cut down: 
 
 ## Not done yet
 
-- Clicks are untested by the author: the shell was checked in a headless sway, which takes no pointer input. IPC, rendering and live data were checked.
+- `scripts/preview.sh` needs headless sway, which is no longer installed.
 - Notifications ran only on a private D-Bus session, since mako holds the name in the live one.
 - The media card hasn't been seen: no player was running.
 - No on-screen display for the volume and brightness keys (issue #6).
