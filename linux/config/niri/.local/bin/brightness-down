@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Brightness down; a fresh press at the floor turns the screen off (like a Mac).
+# The key is bound with repeat=false, so holding it steps down once and never blanks the screen.
+# Input wakes the monitors by itself. Brightness stays at the floor; brightness-up steps up from there.
+set -u
+floor=655   # raw value, about 1% of 65535; keep in sync with config.kdl
+min_gap=0.4 # seconds the floor must have been reached before another press blanks the screen
+state=${XDG_RUNTIME_DIR:-/tmp}/brightness-floor-at
+
+cur=$(brightnessctl --class=backlight -m | cut -d, -f3)
+if (( cur > floor )); then
+  brightnessctl --class=backlight --min-value="$floor" set 5%- >/dev/null
+  cur=$(brightnessctl --class=backlight -m | cut -d, -f3)
+  (( cur <= floor )) && date +%s.%N >"$state" || rm -f "$state"
+  exit 0
+fi
+
+now=$(date +%s.%N)
+if [[ -r $state ]] && awk -v n="$now" -v t="$(<"$state")" -v g="$min_gap" 'BEGIN{exit !(n-t>=g)}'; then
+  niri msg action power-off-monitors
+else
+  echo "$now" >"$state"   # floor just reached, or pressed again within min_gap
+fi

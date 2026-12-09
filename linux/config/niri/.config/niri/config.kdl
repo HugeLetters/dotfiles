@@ -399,9 +399,10 @@ binds {
     // Example brightness key mappings for brightnessctl.
     // You can use regular spawn with multiple arguments too (to avoid going through "sh"),
     // but you need to manually put each argument in separate "" quotes.
-    // --min-value is a raw value (655 of 65535, about 1%) so the screen never goes fully black.
+    // Down never goes below the floor (655 of 65535, about 1%); a fresh press at the floor turns the screen off.
+    // repeat=false so holding the key never blanks the screen. Up wakes it like any input.
     XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "5%+"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "--min-value=655" "set" "5%-"; }
+    XF86MonBrightnessDown allow-when-locked=true repeat=false { spawn-sh "$HOME/.local/bin/brightness-down"; }
 
     // Open/close the Overview: a zoomed-out view of workspaces and windows.
     // You can also move the mouse into the top-left hot corner,

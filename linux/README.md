@@ -6,7 +6,7 @@ Ubuntu 26.04 on Btrfs, with the [niri](https://github.com/niri-wm/niri) 26.04 co
 
 | Piece | Used for | Config |
 |---|---|---|
-| niri | compositor, built from its tag | [config/niri](config/niri/.config/niri/config.kdl): Mac-style touchpad; Mod+T terminal, Mod+D or Mod+Space launcher, Super+Alt+L lock; volume, media and brightness keys |
+| niri | compositor, built from its tag | [config/niri](config/niri/.config/niri/config.kdl): Mac-style touchpad; Mod+T terminal, Mod+D or Mod+Space launcher, Super+Alt+L lock; volume, media and brightness keys (brightness-down at the 1% floor turns the screen off; any key wakes it) |
 | Vicinae | Raycast-like launcher | [config/vicinae](config/vicinae/.config/vicinae/settings.json): telemetry off |
 | hyprlock | lock screen | [config/hypr](config/hypr/.config/hypr/hyprlock.conf) |
 | hypridle | dims after 4 min, locks after 5, turns the display off after 7; locks before sleep | [config/hypridle](config/hypridle) |
