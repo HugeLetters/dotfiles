@@ -150,6 +150,16 @@ step_system() {
     fi
   fi
 
+  if [[ -x /usr/share/gdm/generate-config ]] && ask "Use the time-of-day wallpaper on the login screen (gdm)?"; then
+    sudo install -m644 "$sys/etc/systemd/system/tod-wallpaper-login@."{path,service} /etc/systemd/system/
+    sudo install -Dm644 "$sys/usr/share/gdm/dconf/95-tod-wallpaper" /usr/share/gdm/dconf/95-tod-wallpaper
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now "tod-wallpaper-login@$USER.path"
+    [[ ! -e ~/.local/share/tod-wallpaper/current.jpg ]] || sudo systemctl start "tod-wallpaper-login@$USER.service"
+    # Compiles the greeter's dconf database; gdm reads it at the next login screen
+    sudo /usr/share/gdm/generate-config
+  fi
+
   local policy=var/lib/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable/policies/policies.json
   if ask "Install Zen's extensions policy?"; then
     sudo install -Dm644 "$sys/$policy" "/$policy"

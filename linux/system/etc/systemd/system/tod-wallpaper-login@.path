@@ -1,0 +1,13 @@
+# Copies the user's time-of-day wallpaper to the login screen when it changes.
+# Enable as tod-wallpaper-login@<user>.path
+# Watches the folder: tod-wallpaper swaps the current.jpg symlink by renaming,
+# which a watch on current.jpg itself misses.
+[Unit]
+Description=Watch %i's time-of-day wallpaper for the login screen
+
+[Path]
+PathChanged=/home/%i/.local/share/tod-wallpaper
+Unit=tod-wallpaper-login@%i.service
+
+[Install]
+WantedBy=multi-user.target

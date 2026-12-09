@@ -1,0 +1,6 @@
+# Login screen background: the time-of-day wallpaper, kept in step by
+# tod-wallpaper-login@.path. gdm compiles this directory when it starts
+# (/usr/share/gdm/generate-config).
+[com/ubuntu/login-screen]
+background-picture-uri='file:///var/lib/tod-wallpaper/login.jpg'
+background-size='cover'

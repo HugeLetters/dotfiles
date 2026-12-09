@@ -1,0 +1,22 @@
+# Runs as the user, so it reads only what the user can read, and writes
+# /var/lib/tod-wallpaper/login.jpg, which the gdm user can read.
+# The jpg: prefix keeps ImageMagick to its JPEG coder.
+[Unit]
+Description=Copy %i's time-of-day wallpaper to the login screen
+
+[Service]
+Type=oneshot
+User=%i
+StateDirectory=tod-wallpaper
+StateDirectoryMode=0755
+UMask=0022
+# The folder changes twice per switch (temporary link, then rename); copy after both
+ExecStartPre=/usr/bin/sleep 1
+ExecStart=/usr/bin/magick jpg:/home/%i/.local/share/tod-wallpaper/current.jpg -strip -quality 92 jpg:/var/lib/tod-wallpaper/.login.jpg
+ExecStart=/usr/bin/mv -f /var/lib/tod-wallpaper/.login.jpg /var/lib/tod-wallpaper/login.jpg
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
