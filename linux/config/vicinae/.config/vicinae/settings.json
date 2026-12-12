@@ -10,5 +10,15 @@
 
 {
    "$schema": "https://vicinae.com/schemas/config.json",
-   "telemetry": { "system_info": false }
+   "telemetry": { "system_info": false },
+   "providers": {
+      "files": {
+         "preferences": {
+            "excludedIndexingPaths": [
+               "/home/hugeletters/projects/phantom-ci",
+               "/home/hugeletters/.cargo"
+            ]
+         }
+      }
+   }
 }

@@ -203,6 +203,10 @@ step_system() {
     sudo /usr/share/gdm/generate-config
   fi
 
+  if ask "Start hypridle only in niri sessions (not in gdm's greeter)?"; then
+    sudo install -Dm644 "$sys/etc/systemd/user/hypridle.service.d/niri-only.conf" /etc/systemd/user/hypridle.service.d/niri-only.conf
+  fi
+
   local policy=var/lib/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable/policies/policies.json
   if ask "Install Zen's extensions policy?"; then
     sudo install -Dm644 "$sys/$policy" "/$policy"
