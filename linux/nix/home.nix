@@ -44,6 +44,7 @@
   # Flatpaks that nixpkgs doesn't have, in the user installation. Zen stays a system Flatpak
   # from install.sh (flatpak.txt), so never uninstall what isn't listed here.
   services.flatpak = {
+    enable = true;
     uninstallUnmanaged = false;
     packages = [ "com.valvesoftware.SteamLink" ];
   };
