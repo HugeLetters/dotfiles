@@ -32,7 +32,6 @@ Ubuntu 26.04 on Btrfs, with the [niri](https://github.com/niri-wm/niri) 26.04 co
 |---|---|
 | `apt` | installs [packages/apt.txt](packages/apt.txt) and adds you to the `video` group for the brightness keys (reboot to apply) |
 | `nix` | asks, then installs Nix with the [official installer](https://github.com/NixOS/nix-installer) (on Btrfs, first offers `/nix` its own subvolume `@nix`), applies [nix/home.nix](nix/home.nix) with Home Manager, sets up GPU drivers for Nix apps and makes Zen the default browser |
-| `flatpak` | installs [packages/flatpak.txt](packages/flatpak.txt): the old Zen Flatpak, until it's removed; other Flatpaks come from `nix` ([nix/home.nix](nix/home.nix)) |
 | `build` | builds niri, xwayland-satellite and awww ([packages/other.md](packages/other.md)) |
 | `quickshell` | builds Quickshell 0.3 into `~/.local/opt/quickshell` (`qs`), with the packages from [packages/apt-quickshell.txt](packages/apt-quickshell.txt) |
 | `vicinae` | installs Vicinae under `~/.local` |
@@ -53,7 +52,9 @@ Discord, Krita, Kdenlive and Smile are there too. Steam Link isn't in nixpkgs, s
 
 Discord runs with `--no-sandbox`, as the snap did (Ubuntu's AppArmor blocks Chromium's sandbox) and without the FHS wrapper (bubblewrap is blocked too), so Krisp noise suppression doesn't load. Sign in with the QR code; passkeys don't work in Discord on Linux.
 
-Zen isn't in nixpkgs: it comes from the community [zen-browser-flake](https://github.com/0xc000022070/zen-browser-flake) (`beta`, Zen's stable release), with its policies (extensions, no self-update) in `programs.zen-browser.policies`. Home Manager doesn't manage the profile: it is `~/.config/zen`, copied from the Flatpak's `~/.var/app/app.zen_browser.zen/.zen` without the `lock` files, with `Default=1` on the copied profile in `profiles.ini` (the Nix wrapper sets `MOZ_LEGACY_PROFILES=1`, so Zen ignores the per-install `installs.ini`). The Flatpak and its data stay as a backup until the Nix Zen is confirmed.
+Zen isn't in nixpkgs: it comes from the community [zen-browser-flake](https://github.com/0xc000022070/zen-browser-flake) (`beta`, Zen's stable release), with its policies (extensions, no self-update) in `programs.zen-browser.policies`. Home Manager doesn't manage the profile: it is `~/.config/zen`. It was copied from the old Flatpak's `~/.var/app/app.zen_browser.zen/.zen` without the `lock` files, with `Default=1` on that profile in `profiles.ini` (the Nix wrapper sets `MOZ_LEGACY_PROFILES=1`, so Zen ignores the per-install `installs.ini`).
+
+Vicinae only rescans apps when a directory it watches changes, and a switch doesn't touch one, so `home.nix` creates and removes a file in `~/.local/share/applications` after every switch. New apps show in Vicinae right away.
 
 Add or remove an app: edit `home.packages` in [nix/home.nix](nix/home.nix), then apply it:
 

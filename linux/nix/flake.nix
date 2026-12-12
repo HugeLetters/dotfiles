@@ -40,7 +40,7 @@
           inherit pkgs;
           modules = [
             nix-flatpak.homeManagerModules.nix-flatpak
-            # beta = Zen's stable release, the channel the Flathub Flatpak follows
+            # beta = Zen's stable release, not the nightly twilight
             zen-browser.homeModules.beta
             ./home.nix
             { home = { inherit username homeDirectory; }; }

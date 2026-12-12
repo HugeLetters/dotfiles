@@ -9,7 +9,7 @@ niri_tag=v26.04
 satellite_tag=v0.8.3
 awww_tag=v0.12.1
 quickshell_tag=v0.3.2
-all_steps=(apt nix flatpak build quickshell vicinae stow wallpapers services system)
+all_steps=(apt nix build quickshell vicinae stow wallpapers services system)
 
 say() { printf '\n== %s\n' "$*"; }
 ask() {
@@ -70,10 +70,6 @@ nix_subvolume() {
   echo "UUID=$uuid /nix btrfs $opts 0 0" | sudo tee -a /etc/fstab
   sudo systemctl daemon-reload
   sudo mount /nix
-}
-
-step_flatpak() {  sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-  list flatpak.txt | xargs sudo flatpak install -y --noninteractive --or-update flathub
 }
 
 step_build() {
@@ -208,11 +204,6 @@ step_system() {
     sudo install -Dm644 "$sys/etc/systemd/user/hypridle.service.d/niri-only.conf" /etc/systemd/user/hypridle.service.d/niri-only.conf
   fi
 
-  local policy=var/lib/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable/policies/policies.json
-  # For the Zen Flatpak only; the Nix Zen gets its policies from nix/home.nix
-  if flatpak info app.zen_browser.zen >/dev/null 2>&1 && ask "Install the Zen Flatpak's extensions policy?"; then
-    sudo install -Dm644 "$sys/$policy" "/$policy"
-  fi
 }
 
 [[ $EUID -ne 0 ]] || { echo "Run as your own user; the script calls sudo itself." >&2; exit 1; }

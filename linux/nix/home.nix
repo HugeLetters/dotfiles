@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 {
   home.stateVersion = "26.11";
@@ -46,7 +46,7 @@
   '';
 
   # Zen from the community flake (flake.nix). The profile isn't managed here: it lives in
-  # ~/.config/zen, copied once from the Flatpak (see ../README.md). Wayland and VA-API come by
+  # ~/.config/zen (see ../README.md). Wayland and VA-API come by
   # default; the GPU drivers from targets.genericLinux.gpu, so no nixGL wrapper.
   programs.zen-browser = {
     enable = true;
@@ -72,13 +72,22 @@
     };
   };
 
-  # Flatpaks that nixpkgs doesn't have, in the user installation. The Zen Flatpak (system,
-  # from flatpak.txt) stays until the Nix Zen is confirmed, so never uninstall what isn't listed here.
+  # Flatpaks that nixpkgs doesn't have, in the user installation. Leaves other Flatpaks alone.
   services.flatpak = {
     enable = true;
     uninstallUnmanaged = false;
     packages = [ "com.valvesoftware.SteamLink" ];
   };
+
+  # Vicinae rescans apps only when a directory it watches changes. A switch swaps
+  # ~/.nix-profile to new store paths, which it doesn't notice, so new apps were missing
+  # until it restarted. A file created and removed in a watched directory triggers the rescan.
+  home.activation.vicinaeRescanApps = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    apps="$HOME/.local/share/applications"
+    run mkdir -p "$apps"
+    run touch "$apps/.hm-rescan"
+    run rm -f "$apps/.hm-rescan"
+  '';
 
   # Keep the current Home Manager generation and the 2 before it, weekly, then collect garbage.
   # Own units because `nix.gc` expires by age, not by count. Only this user's profiles.
