@@ -6,7 +6,8 @@ ConditionEnvironment=NIRI_SOCKET
 
 [Service]
 ExecStartPre=%h/.local/bin/tod-wallpaper
-ExecStart=%h/.local/bin/awww-daemon
+# awww comes from Nix (linux/nix/home.nix in the dotfiles)
+ExecStart=%h/.nix-profile/bin/awww-daemon
 ExecStartPost=%h/.local/bin/tod-wallpaper --show
 Restart=on-failure
 

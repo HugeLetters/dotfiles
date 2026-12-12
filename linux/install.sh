@@ -7,7 +7,6 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 src="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles-src"
 niri_tag=v26.04
 satellite_tag=v0.8.3
-awww_tag=v0.12.1
 quickshell_tag=v0.3.2
 all_steps=(apt nix build quickshell vicinae stow wallpapers services system)
 
@@ -94,12 +93,6 @@ step_build() {
     local root=$src/xwayland-satellite
     cargo install --locked --git https://github.com/Supreeeme/xwayland-satellite --tag "$satellite_tag" --root "$root"
     sudo install -Dm755 "$root/bin/xwayland-satellite" /usr/local/bin/xwayland-satellite
-  fi
-
-  if [[ $("$HOME/.local/bin/awww" --version 2>/dev/null) != *"${awww_tag#v}"* ]]; then
-    [[ -d $src/awww ]] || git clone --depth 1 --branch "$awww_tag" https://codeberg.org/LGFae/awww "$src/awww"
-    (cd "$src/awww" && cargo build --release --locked)
-    install -Dm755 -t "$HOME/.local/bin" "$src/awww/target/release/awww" "$src/awww/target/release/awww-daemon"
   fi
 }
 

@@ -13,7 +13,8 @@ from pathlib import Path
 
 base = Path.home() / ".local/share/tod-wallpaper"
 conf = Path.home() / ".config/tod-wallpaper/set"
-awww = str(Path.home() / ".local/bin/awww")
+# from Nix (linux/nix/home.nix in the dotfiles)
+awww = str(Path.home() / ".nix-profile/bin/awww")
 # awww compounds its fade steps, so 30 here shows as about 5 s of visible change
 FADE_SECONDS = 30
 

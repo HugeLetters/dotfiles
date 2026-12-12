@@ -9,9 +9,8 @@ hyprlock
 hypridle
 xwayland
 wireplumber
-# niri's default volume, media and brightness keys call these and wpctl
+# niri's default volume and brightness keys call these and wpctl (playerctl comes from Nix)
 brightnessctl
-playerctl
 fonts-font-awesome
 xdg-desktop-portal-gnome
 xdg-desktop-portal-gtk
