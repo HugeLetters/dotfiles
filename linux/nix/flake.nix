@@ -18,7 +18,7 @@
       # Unfree packages are allowed one by one
       pkgs = import nixpkgs {
         inherit system;
-        config.allowUnfreePredicate = pkg: builtins.elem (nixpkgs.lib.getName pkg) [ "discord" ];
+        config.allowUnfreePredicate = pkg: builtins.elem (nixpkgs.lib.getName pkg) [ "discord" "discord-unwrapped" ];
       };
       # Read from the environment so nothing personal is committed; needs --impure
       username = builtins.getEnv "USER";
