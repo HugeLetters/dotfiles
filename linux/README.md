@@ -13,6 +13,7 @@ Ubuntu 26.04 on Btrfs, with the [niri](https://github.com/niri-wm/niri) 26.04 co
 | awww | draws the wallpaper and cross-fades between pictures | built from its tag |
 | tod-wallpaper | desktop and lock wallpaper that follows the sun | [config/tod-wallpaper](config/tod-wallpaper) |
 | shell | own Quickshell bar, notifications and control centre; niri starts it at login with `shell-start`, which runs `qs` from `~/.local/opt/quickshell` | [shell](shell/README.md), [config/shell](config/shell) |
+| xdg-desktop-portal | portal for apps (Ubuntu's, GNOME and GTK backends) | [config/portal](config/portal): starts the GTK backend before the portal, so a backend request left over from logout can't stall apps for 2 min after login |
 | Quickshell | runtime of the shell, built from its tag | [packages/other.md](packages/other.md) |
 | Nix, Home Manager | user apps and CLI tools, on Ubuntu (not NixOS) | [nix/home.nix](nix/home.nix); see [Apps](#apps) |
 | Ghostty | terminal (Nix); foot stays installed as a fallback | [config/ghostty](config/ghostty/.config/ghostty/config): no theme or font yet |
