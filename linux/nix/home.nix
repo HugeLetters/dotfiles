@@ -29,7 +29,8 @@
       # blocks for Nix's bwrap. Without it Krisp noise suppression doesn't load.
       useFHSEnv = false;
       # Wayland when there is one (the snap ran with use-x11=false)
-      commandLineArgs = "--ozone-platform-hint=auto";
+      # --no-sandbox as the snap had: Ubuntu's AppArmor blocks Chromium's user-namespace sandbox
+      commandLineArgs = "--ozone-platform-hint=auto --no-sandbox";
     })
   ];
 
