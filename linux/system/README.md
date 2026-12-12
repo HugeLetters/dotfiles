@@ -9,4 +9,5 @@ Paths mirror `/`. [install.sh](../install.sh) copies them (step `system`) and as
 | [80snapper](etc/apt/apt.conf.d/80snapper) | a snapshot before and after every apt run | with snapper |
 | [tod-wallpaper-login@.path](etc/systemd/system/tod-wallpaper-login@.path), [.service](etc/systemd/system/tod-wallpaper-login@.service), [95-tod-wallpaper](usr/share/gdm/dconf/95-tod-wallpaper) | the login screen shows the same time-of-day wallpaper as the lock screen: when `current.jpg` changes, a service running as the user copies it to `/var/lib/tod-wallpaper/login.jpg`, which gdm can read | gdm; seen at the next login screen |
 | [hypridle niri-only.conf](etc/systemd/user/hypridle.service.d/niri-only.conf) | starts hypridle only in niri sessions; without it gdm's greeter also starts it and it crash-loops for lack of a config | every user, including gdm's greeter |
+| [niri-nix-session](usr/local/bin/niri-nix-session), [niri-nix.desktop](usr/share/wayland-sessions/niri-nix.desktop) | the "Niri (Nix)" login entry: niri from Home Manager, beside the source-built "Niri", until that is removed | copied by step `nix` |
 

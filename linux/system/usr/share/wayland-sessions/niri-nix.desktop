@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Niri (Nix)
+Comment=niri from Nix (Home Manager)
+Exec=/usr/local/bin/niri-nix-session
+Type=Application
+DesktopNames=niri

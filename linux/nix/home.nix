@@ -1,5 +1,19 @@
 { pkgs, lib, vicinae, ... }:
 
+let
+  # niri from Nix, on trial as a second login session "Niri (Nix)" beside the source-built one.
+  # Its own unit names (niri-nix.service, niri-nix-shutdown.target), so the two never clash, and
+  # no `niri` on PATH yet. The GPU drivers come from targets.genericLinux.gpu (/run/opengl-driver).
+  niriNixSession = pkgs.runCommand "niri-nix-session" { } ''
+    mkdir -p $out/bin
+    sed -e 's/niri\.service/niri-nix.service/g' \
+        -e 's/niri-shutdown\.target/niri-nix-shutdown.target/g' \
+        -e 's/is-active niri-nix\.service/is-active niri-nix.service niri.service/' \
+        -e 's#exec niri --session#exec ${pkgs.niri}/bin/niri --session#' \
+        ${pkgs.niri}/bin/niri-session > $out/bin/niri-nix-session
+    chmod +x $out/bin/niri-nix-session
+  '';
+in
 {
   home.stateVersion = "26.11";
   programs.home-manager.enable = true;
@@ -25,6 +39,8 @@
     awww
     quickshell
     vicinae
+    # Started by /usr/local/bin/niri-nix-session (../system), the "Niri (Nix)" login entry
+    niriNixSession
 
     # GUI
     ghostty
@@ -118,6 +134,30 @@
   # Lets Vicinae's browser extension talk to it (Zen reads ~/.mozilla like Firefox)
   home.file.".mozilla/native-messaging-hosts/com.vicinae.vicinae.json".source =
     "${vicinae}/lib/mozilla/native-messaging-hosts/com.vicinae.vicinae.json";
+
+  # The units niri ships (niri.service, niri-shutdown.target) under other names, for niriNixSession.
+  # No [Install]: only niri-nix-session starts them.
+  systemd.user.services.niri-nix = {
+    Unit = {
+      Description = "A scrollable-tiling Wayland compositor (niri from Nix)";
+      BindsTo = [ "graphical-session.target" ];
+      Before = [ "graphical-session.target" "xdg-desktop-autostart.target" ];
+      Wants = [ "graphical-session-pre.target" "xdg-desktop-autostart.target" ];
+      After = [ "graphical-session-pre.target" ];
+    };
+    Service = {
+      Slice = "session.slice";
+      Type = "notify";
+      ExecStart = "${pkgs.niri}/bin/niri --session";
+    };
+  };
+  systemd.user.targets.niri-nix-shutdown.Unit = {
+    Description = "Shutdown running niri session";
+    DefaultDependencies = false;
+    StopWhenUnneeded = true;
+    Conflicts = [ "graphical-session.target" "graphical-session-pre.target" ];
+    After = [ "graphical-session.target" "graphical-session-pre.target" ];
+  };
 
   # Keep the current Home Manager generation and the 2 before it, weekly, then collect garbage.
   # Own units because `nix.gc` expires by age, not by count. Only this user's profiles.

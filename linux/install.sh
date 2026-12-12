@@ -7,8 +7,7 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 src="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles-src"
 niri_tag=v26.04
 satellite_tag=v0.8.3
-quickshell_tag=v0.3.2
-all_steps=(apt nix build quickshell stow wallpapers services system)
+all_steps=(apt nix build stow wallpapers services system)
 
 say() { printf '\n== %s\n' "$*"; }
 ask() {
@@ -42,12 +41,28 @@ step_nix() {
   set +u
   . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
   set -u
+  # Vicinae comes from its own flake; its binary cache saves building it
+  if ! grep -q vicinae.cachix.org /etc/nix/nix.custom.conf 2>/dev/null; then
+    printf '%s\n' 'extra-substituters = https://vicinae.cachix.org' \
+      'extra-trusted-public-keys = vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc=' |
+      sudo tee -a /etc/nix/nix.custom.conf >/dev/null
+    sudo systemctl restart nix-daemon
+  fi
   # --impure: the flake reads USER and HOME instead of committing them
   nix run "$here/nix#home-manager" -- switch --flake "$here/nix#default" --impure
   # Points /run/opengl-driver at the host's GPU drivers for Nix GUI apps (targets.genericLinux.gpu)
   sudo "$HOME/.nix-profile/bin/non-nixos-gpu-setup"
   # Zen from nix/home.nix
   xdg-settings set default-web-browser zen-beta.desktop
+  # The Nix Vicinae runs its input server (snippets, paste) from /run/wrappers, a NixOS path.
+  # It needs no privileges beyond /dev/uinput, which the input group can write.
+  echo "L /run/wrappers/bin/vicinae-input-server - - - - $HOME/.nix-profile/libexec/vicinae/vicinae-input-server" |
+    sudo tee /etc/tmpfiles.d/vicinae-input-server.conf >/dev/null
+  sudo systemd-tmpfiles --create /etc/tmpfiles.d/vicinae-input-server.conf
+  sudo usermod -aG input "$USER"
+  # Login entry "Niri (Nix)", beside "Niri" from the build step
+  sudo install -m755 "$here/system/usr/local/bin/niri-nix-session" /usr/local/bin/niri-nix-session
+  sudo install -m644 "$here/system/usr/share/wayland-sessions/niri-nix.desktop" /usr/share/wayland-sessions/niri-nix.desktop
 }
 
 # Creates the @nix subvolume beside @ and mounts it at /nix with the same options as /
@@ -94,21 +109,6 @@ step_build() {
     cargo install --locked --git https://github.com/Supreeeme/xwayland-satellite --tag "$satellite_tag" --root "$root"
     sudo install -Dm755 "$root/bin/xwayland-satellite" /usr/local/bin/xwayland-satellite
   fi
-}
-
-step_quickshell() {
-  # Not packaged for Ubuntu; the shell in shell/ needs Quickshell 0.3 and runs it as `qs`
-  [[ $("$HOME/.local/opt/quickshell/bin/qs" --version 2>/dev/null) == *"${quickshell_tag#v}"* ]] && return
-  list apt-quickshell.txt | xargs sudo apt-get install -y
-  mkdir -p "$src"
-  [[ -d $src/quickshell ]] || git clone --depth 1 --branch "$quickshell_tag" https://github.com/quickshell-mirror/quickshell "$src/quickshell"
-  (
-    cd "$src/quickshell"
-    cmake -GNinja -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX="$HOME/.local/opt/quickshell" -DCRASH_HANDLER=OFF
-    cmake --build build
-    cmake --install build
-  )
-  ln -sf quickshell "$HOME/.local/opt/quickshell/bin/qs"
 }
 
 step_stow() {

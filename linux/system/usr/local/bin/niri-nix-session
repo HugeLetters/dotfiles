@@ -1,0 +1,4 @@
+#!/bin/sh
+# The "Niri (Nix)" login session: niri from Home Manager (linux/nix/home.nix).
+# niri-nix-session is niri's own niri-session, with niri-nix.service instead of niri.service.
+exec "$HOME/.nix-profile/bin/niri-nix-session" "$@"
