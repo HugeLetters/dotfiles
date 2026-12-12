@@ -56,6 +56,8 @@ home-manager switch --flake ~/projects/dotfiles/linux/nix#default --impure
 
 `--impure` lets the flake read `USER` and `HOME`. A new app's menu entry shows in Vicinae and `xdg-terminal-exec` after the next login.
 
+Old generations: a weekly user timer (`nix-keep-generations`) keeps the current Home Manager generation and the 2 before it, then runs `nix-store --gc`. Run it now with `systemctl --user start nix-keep-generations`.
+
 Update every app: `nix flake update --flake ~/projects/dotfiles/linux/nix`, then switch. If Home Manager then warns that the GPU drivers are outdated, run `sudo non-nixos-gpu-setup`; Nix GUI apps get the GPU through it.
 
 Roll back: `home-manager generations` lists earlier versions; run `<path>/activate` from a line to go back to it. Commit `flake.lock` once an update works.
