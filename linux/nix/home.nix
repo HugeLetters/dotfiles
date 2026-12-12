@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, vicinae, ... }:
 
 {
   home.stateVersion = "26.11";
@@ -17,7 +17,14 @@
     ffmpeg
     gitleaks
     jq
+    # niri's media keys call it
+    playerctl
     ripgrep
+
+    # Desktop: wallpaper daemon (tod-wallpaper), runtime of the shell in ../shell, launcher
+    awww
+    quickshell
+    vicinae
 
     # GUI
     ghostty

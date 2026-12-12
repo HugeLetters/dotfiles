@@ -15,10 +15,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
+
+    # Vicinae from its own flake, pinned to the release tag. nixpkgs lags a version behind.
+    # No `follows`: its own nixpkgs keeps the binaries in vicinae.cachix.org usable
+    # (the cache is added to /etc/nix/nix.custom.conf, see ../README.md)
+    vicinae.url = "github:vicinaehq/vicinae/v0.31.0";
   };
 
   outputs =
-    { nixpkgs, home-manager, nix-flatpak, zen-browser, ... }:
+    { nixpkgs, home-manager, nix-flatpak, zen-browser, vicinae, ... }:
     let
       system = "x86_64-linux";
       # Unfree packages are allowed one by one
@@ -38,6 +43,7 @@
         assert username != "" && homeDirectory != "" || throw "run with --impure so USER and HOME are visible";
         home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
+          extraSpecialArgs.vicinae = vicinae.packages.${system}.default;
           modules = [
             nix-flatpak.homeManagerModules.nix-flatpak
             # beta = Zen's stable release, not the nightly twilight
