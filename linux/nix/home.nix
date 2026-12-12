@@ -115,6 +115,9 @@
     };
     Install.WantedBy = [ "graphical-session.target" ];
   };
+  # Lets Vicinae's browser extension talk to it (Zen reads ~/.mozilla like Firefox)
+  home.file.".mozilla/native-messaging-hosts/com.vicinae.vicinae.json".source =
+    "${vicinae}/lib/mozilla/native-messaging-hosts/com.vicinae.vicinae.json";
 
   # Keep the current Home Manager generation and the 2 before it, weekly, then collect garbage.
   # Own units because `nix.gc` expires by age, not by count. Only this user's profiles.
