@@ -32,7 +32,7 @@ Ubuntu 26.04 on Btrfs, with the [niri](https://github.com/niri-wm/niri) 26.04 co
 |---|---|
 | `apt` | installs [packages/apt.txt](packages/apt.txt) and adds you to the `video` group for the brightness keys (reboot to apply) |
 | `nix` | asks, then installs Nix with the [official installer](https://github.com/NixOS/nix-installer) (on Btrfs, first offers `/nix` its own subvolume `@nix`), applies [nix/home.nix](nix/home.nix) with Home Manager and sets up GPU drivers for Nix apps |
-| `flatpak` | installs [packages/flatpak.txt](packages/flatpak.txt) and makes Zen the default browser |
+| `flatpak` | installs Zen from [packages/flatpak.txt](packages/flatpak.txt) and makes it the default browser; other Flatpaks come from `nix` ([nix/home.nix](nix/home.nix)) |
 | `build` | builds niri, xwayland-satellite and awww ([packages/other.md](packages/other.md)) |
 | `quickshell` | builds Quickshell 0.3 into `~/.local/opt/quickshell` (`qs`), with the packages from [packages/apt-quickshell.txt](packages/apt-quickshell.txt) |
 | `vicinae` | installs Vicinae under `~/.local` |
@@ -48,6 +48,10 @@ The script was written from a working machine and hasn't been run on a fresh ins
 ## Apps
 
 Apps and CLI tools come from [nixpkgs](https://search.nixos.org/packages) through Home Manager, listed in [nix/home.nix](nix/home.nix). Configs stay with stow; don't set `programs.<app>` options for an app that has a folder in [config/](config).
+
+Discord, Krita, Kdenlive and Smile are there too. Steam Link isn't in nixpkgs, so [nix-flatpak](https://github.com/gmodena/nix-flatpak) installs it as a user Flatpak (`services.flatpak.packages`); it never uninstalls Flatpaks that aren't listed, so Zen stays as is. Nix apps see Ubuntu's fonts, icons, locales and terminfo (`targets.genericLinux`, a fontconfig drop-in).
+
+Discord runs with `--no-sandbox`, as the snap did (Ubuntu's AppArmor blocks Chromium's sandbox) and without the FHS wrapper (bubblewrap is blocked too), so Krisp noise suppression doesn't load. Sign in with the QR code; passkeys don't work in Discord on Linux.
 
 Add or remove an app: edit `home.packages` in [nix/home.nix](nix/home.nix), then apply it:
 

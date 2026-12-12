@@ -1,6 +1,3 @@
-# from Flathub, system-wide
+# from Flathub, system-wide. Only what Home Manager can't install as a system Flatpak:
+# Zen. Steam Link is declared in nix/home.nix (nix-flatpak, user installation).
 app.zen_browser.zen
-com.valvesoftware.SteamLink
-it.mijorus.smile
-org.kde.kdenlive
-org.kde.krita
