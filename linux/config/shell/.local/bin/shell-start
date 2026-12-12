@@ -1,3 +1,4 @@
 #!/bin/sh
 # Starts the Quickshell shell from the dotfiles clone (niri's config.kdl spawns this).
-exec "$HOME/.local/opt/quickshell/bin/qs" -p "$HOME/projects/dotfiles/linux/shell"
+# Quickshell comes from Nix (linux/nix/home.nix).
+exec "$HOME/.nix-profile/bin/qs" -p "$HOME/projects/dotfiles/linux/shell"

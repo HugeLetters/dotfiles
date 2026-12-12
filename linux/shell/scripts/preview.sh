@@ -12,7 +12,7 @@ set -eu
 out=$(realpath -m "${1:?usage: preview.sh out.png [ipc call ...]}")
 shift
 dir=$(cd "$(dirname "$0")/.." && pwd)
-qs=$(command -v qs || echo "$HOME/.local/opt/quickshell/bin/qs")
+qs=$(command -v qs || echo "$HOME/.nix-profile/bin/qs")
 tmp=$(mktemp -d)
 trap 'kill $qs_pid $sway_pid 2>/dev/null; rm -rf "$tmp"' EXIT
 
