@@ -1,5 +1,7 @@
+# Only what Nix can't do well on Ubuntu: login, lock, portals, audio, the tools niri's
+# keys call, and what install.sh needs before Nix exists. Apps go in ../nix/home.nix.
+
 # niri session
-ghostty
 # waybar and mako-notifier stay installed so going back to them is one revert; the shell replaced them
 waybar
 mako-notifier
@@ -15,17 +17,14 @@ xdg-desktop-portal-gnome
 xdg-desktop-portal-gtk
 gnome-keyring
 
-# used by install.sh and the scripts
+# used by install.sh before Nix exists
 curl
-jq
 git
 make
 stow
 flatpak
 python3
-ffmpeg
+# the gdm login wallpaper service calls /usr/bin/magick
 imagemagick
-# the repo's pre-commit check
-gitleaks
 # polkit authentication agent (niri has none; App Center/snap prompts need it)
 policykit-1-gnome

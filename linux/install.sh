@@ -9,7 +9,7 @@ niri_tag=v26.04
 satellite_tag=v0.8.3
 awww_tag=v0.12.1
 quickshell_tag=v0.3.2
-all_steps=(apt flatpak build quickshell vicinae stow wallpapers services system)
+all_steps=(apt nix flatpak build quickshell vicinae stow wallpapers services system)
 
 say() { printf '\n== %s\n' "$*"; }
 ask() {
@@ -26,8 +26,51 @@ step_apt() {
   sudo usermod -aG video "$USER"
 }
 
-step_flatpak() {
-  sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+step_nix() {
+  ask "Install Nix and apply the Home Manager config in nix/ (user apps and CLI tools)?" || return 0
+  if [[ ! -x /nix/var/nix/profiles/default/bin/nix ]]; then
+    if [[ $(findmnt -no FSTYPE /) == btrfs ]] && ! findmnt /nix >/dev/null &&
+      ask "Put /nix on its own Btrfs subvolume @nix first, so snapshots and rollbacks of / leave it alone?"; then
+      nix_subvolume
+    fi
+    # The official installer (NixOS/nix-installer); undo with: /nix/nix-installer uninstall
+    local dir
+    dir=$(mktemp -d)
+    curl -fsSL -o "$dir/nix-installer" https://channels.nixos.org/nix-latest/nix-installer
+    sh "$dir/nix-installer" install --no-confirm --enable-flakes
+    rm -r "$dir"
+  fi
+  set +u
+  . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+  set -u
+  # --impure: the flake reads USER and HOME instead of committing them
+  nix run "$here/nix#home-manager" -- switch --flake "$here/nix#default" --impure
+  # Points /run/opengl-driver at the host's GPU drivers for Nix GUI apps (targets.genericLinux.gpu)
+  sudo "$HOME/.nix-profile/bin/non-nixos-gpu-setup"
+}
+
+# Creates the @nix subvolume beside @ and mounts it at /nix with the same options as /
+nix_subvolume() {
+  local uuid opts mnt
+  uuid=$(findmnt -no UUID /)
+  opts=$(findmnt -sno OPTIONS /)
+  if [[ ! $opts =~ (^|,)subvol=/?@(,|$) ]]; then
+    echo "/ isn't on a subvolume named @ in fstab; skipping @nix" >&2
+    return
+  fi
+  opts=$(sed -E 's/(^|,)subvolid=[0-9]+//; s#(^|,)subvol=/?@(,|$)#\1subvol=@nix\2#; s/^,//' <<<"$opts")
+  mnt=$(mktemp -d)
+  sudo mount -o subvolid=5 "UUID=$uuid" "$mnt"
+  sudo btrfs subvolume create "$mnt/@nix"
+  sudo umount "$mnt"
+  rmdir "$mnt"
+  sudo mkdir -p /nix
+  echo "UUID=$uuid /nix btrfs $opts 0 0" | sudo tee -a /etc/fstab
+  sudo systemctl daemon-reload
+  sudo mount /nix
+}
+
+step_flatpak() {  sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
   list flatpak.txt | xargs sudo flatpak install -y --noninteractive --or-update flathub
   xdg-settings set default-web-browser app.zen_browser.zen.desktop
 }

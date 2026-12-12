@@ -14,7 +14,8 @@ Ubuntu 26.04 on Btrfs, with the [niri](https://github.com/niri-wm/niri) 26.04 co
 | tod-wallpaper | desktop and lock wallpaper that follows the sun | [config/tod-wallpaper](config/tod-wallpaper) |
 | shell | own Quickshell bar, notifications and control centre; niri starts it at login with `shell-start`, which runs `qs` from `~/.local/opt/quickshell` | [shell](shell/README.md), [config/shell](config/shell) |
 | Quickshell | runtime of the shell, built from its tag | [packages/other.md](packages/other.md) |
-| Ghostty | terminal (apt, Ubuntu archive); foot stays installed as a fallback | [config/ghostty](config/ghostty/.config/ghostty/config): no theme or font yet |
+| Nix, Home Manager | user apps and CLI tools, on Ubuntu (not NixOS) | [nix/home.nix](nix/home.nix); see [Apps](#apps) |
+| Ghostty | terminal (Nix); foot stays installed as a fallback | [config/ghostty](config/ghostty/.config/ghostty/config): no theme or font yet |
 | xwayland-satellite | X11 apps under niri | built from its tag |
 | Zen Browser | default browser (Flatpak) | [extensions policy](system/README.md) |
 | snapper, grub-btrfs | Btrfs snapshots, bootable from GRUB | [system/](system/README.md) |
@@ -29,6 +30,7 @@ Ubuntu 26.04 on Btrfs, with the [niri](https://github.com/niri-wm/niri) 26.04 co
 | Step | Does |
 |---|---|
 | `apt` | installs [packages/apt.txt](packages/apt.txt) and adds you to the `video` group for the brightness keys (reboot to apply) |
+| `nix` | asks, then installs Nix with the [official installer](https://github.com/NixOS/nix-installer) (on Btrfs, first offers `/nix` its own subvolume `@nix`), applies [nix/home.nix](nix/home.nix) with Home Manager and sets up GPU drivers for Nix apps |
 | `flatpak` | installs [packages/flatpak.txt](packages/flatpak.txt) and makes Zen the default browser |
 | `build` | builds niri, xwayland-satellite and awww ([packages/other.md](packages/other.md)) |
 | `quickshell` | builds Quickshell 0.3 into `~/.local/opt/quickshell` (`qs`), with the packages from [packages/apt-quickshell.txt](packages/apt-quickshell.txt) |
@@ -41,6 +43,24 @@ Ubuntu 26.04 on Btrfs, with the [niri](https://github.com/niri-wm/niri) 26.04 co
 Running it again is safe: finished work is skipped. Log out and pick **Niri** on the login screen.
 
 The script was written from a working machine and hasn't been run on a fresh install.
+
+## Apps
+
+Apps and CLI tools come from [nixpkgs](https://search.nixos.org/packages) through Home Manager, listed in [nix/home.nix](nix/home.nix). Configs stay with stow; don't set `programs.<app>` options for an app that has a folder in [config/](config).
+
+Add or remove an app: edit `home.packages` in [nix/home.nix](nix/home.nix), then apply it:
+
+```sh
+home-manager switch --flake ~/projects/dotfiles/linux/nix#default --impure
+```
+
+`--impure` lets the flake read `USER` and `HOME`. A new app's menu entry shows in Vicinae and `xdg-terminal-exec` after the next login.
+
+Update every app: `nix flake update --flake ~/projects/dotfiles/linux/nix`, then switch. If Home Manager then warns that the GPU drivers are outdated, run `sudo non-nixos-gpu-setup`; Nix GUI apps get the GPU through it.
+
+Roll back: `home-manager generations` lists earlier versions; run `<path>/activate` from a line to go back to it. Commit `flake.lock` once an update works.
+
+Remove Nix entirely: `/nix/nix-installer uninstall`.
 
 ## Back to waybar and mako
 
