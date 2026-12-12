@@ -25,6 +25,9 @@
     krita
     smile
     (discord.override {
+      # The default FHS wrapper needs bubblewrap with user namespaces, which Ubuntu's AppArmor
+      # blocks for Nix's bwrap. Without it Krisp noise suppression doesn't load.
+      useFHSEnv = false;
       # Wayland when there is one (the snap ran with use-x11=false)
       commandLineArgs = "--ozone-platform-hint=auto";
     })
