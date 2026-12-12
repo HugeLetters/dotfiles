@@ -45,8 +45,35 @@
     </fontconfig>
   '';
 
-  # Flatpaks that nixpkgs doesn't have, in the user installation. Zen stays a system Flatpak
-  # from install.sh (flatpak.txt), so never uninstall what isn't listed here.
+  # Zen from the community flake (flake.nix). The profile isn't managed here: it lives in
+  # ~/.config/zen, copied once from the Flatpak (see ../README.md). Wayland and VA-API come by
+  # default; the GPU drivers from targets.genericLinux.gpu, so no nixGL wrapper.
+  programs.zen-browser = {
+    enable = true;
+    # Updates come from `nix flake update`, not from Zen
+    policies = {
+      DisableAppUpdate = true;
+      DontCheckDefaultBrowser = true;
+      # Installed once; updated by Zen like any add-on, and can be removed
+      ExtensionSettings =
+        let
+          amo = slug: {
+            installation_mode = "normal_installed";
+            install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
+          };
+        in
+        {
+          "{446900e4-71c2-419f-a6a7-df9c091e268b}" = amo "bitwarden-password-manager";
+          "containerise@kinte.sh" = amo "containerise";
+          "uBlock0@raymondhill.net" = amo "ublock-origin";
+          "{90244ff8-525e-4ae4-b286-579a26914225}" = amo "youtube-playlist-quick-delete";
+          "{36d78ab3-8f38-444a-baee-cb4a0cadbf98}" = amo "youtube-playlist-duration-calc";
+        };
+    };
+  };
+
+  # Flatpaks that nixpkgs doesn't have, in the user installation. The Zen Flatpak (system,
+  # from flatpak.txt) stays until the Nix Zen is confirmed, so never uninstall what isn't listed here.
   services.flatpak = {
     enable = true;
     uninstallUnmanaged = false;

@@ -9,10 +9,16 @@
     };
     # Declarative Flatpaks (user installation) for what nixpkgs doesn't have
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
+    # Zen isn't in nixpkgs. Community flake with a Home Manager module (policies, wrapper)
+    zen-browser = {
+      url = "github:0xc000022070/zen-browser-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
   };
 
   outputs =
-    { nixpkgs, home-manager, nix-flatpak, ... }:
+    { nixpkgs, home-manager, nix-flatpak, zen-browser, ... }:
     let
       system = "x86_64-linux";
       # Unfree packages are allowed one by one
@@ -34,6 +40,8 @@
           inherit pkgs;
           modules = [
             nix-flatpak.homeManagerModules.nix-flatpak
+            # beta = Zen's stable release, the channel the Flathub Flatpak follows
+            zen-browser.homeModules.beta
             ./home.nix
             { home = { inherit username homeDirectory; }; }
           ];

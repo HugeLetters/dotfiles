@@ -47,6 +47,8 @@ step_nix() {
   nix run "$here/nix#home-manager" -- switch --flake "$here/nix#default" --impure
   # Points /run/opengl-driver at the host's GPU drivers for Nix GUI apps (targets.genericLinux.gpu)
   sudo "$HOME/.nix-profile/bin/non-nixos-gpu-setup"
+  # Zen from nix/home.nix
+  xdg-settings set default-web-browser zen-beta.desktop
 }
 
 # Creates the @nix subvolume beside @ and mounts it at /nix with the same options as /
@@ -72,7 +74,6 @@ nix_subvolume() {
 
 step_flatpak() {  sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
   list flatpak.txt | xargs sudo flatpak install -y --noninteractive --or-update flathub
-  xdg-settings set default-web-browser app.zen_browser.zen.desktop
 }
 
 step_build() {
@@ -208,7 +209,8 @@ step_system() {
   fi
 
   local policy=var/lib/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable/policies/policies.json
-  if ask "Install Zen's extensions policy?"; then
+  # For the Zen Flatpak only; the Nix Zen gets its policies from nix/home.nix
+  if flatpak info app.zen_browser.zen >/dev/null 2>&1 && ask "Install the Zen Flatpak's extensions policy?"; then
     sudo install -Dm644 "$sys/$policy" "/$policy"
   fi
 }

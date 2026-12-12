@@ -1,3 +1,4 @@
-# from Flathub, system-wide. Only what Home Manager can't install as a system Flatpak:
-# Zen. Steam Link is declared in nix/home.nix (nix-flatpak, user installation).
+# from Flathub, system-wide. Zen now comes from Nix (nix/home.nix); its Flatpak stays here
+# until the Nix Zen is confirmed, then goes (with system/var/lib/flatpak). Steam Link is
+# declared in nix/home.nix (nix-flatpak, user installation).
 app.zen_browser.zen
