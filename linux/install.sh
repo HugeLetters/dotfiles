@@ -8,7 +8,7 @@ src="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles-src"
 niri_tag=v26.04
 satellite_tag=v0.8.3
 quickshell_tag=v0.3.2
-all_steps=(apt nix build quickshell vicinae stow wallpapers services system)
+all_steps=(apt nix build quickshell stow wallpapers services system)
 
 say() { printf '\n== %s\n' "$*"; }
 ask() {
@@ -111,15 +111,6 @@ step_quickshell() {
   ln -sf quickshell "$HOME/.local/opt/quickshell/bin/qs"
 }
 
-step_vicinae() {
-  [[ -x $HOME/.local/bin/vicinae ]] && return
-  local dir
-  dir=$(mktemp -d)
-  curl -fsSL https://vicinae.com/install -o "$dir/vicinae-install.sh"
-  bash "$dir/vicinae-install.sh" --prefix "$HOME/.local"
-  rm -r "$dir"
-}
-
 step_stow() {
   local pkg file target
   for pkg in "$here"/config/*/; do
@@ -146,9 +137,6 @@ step_services() {
   # would start a second one, and mako would take org.freedesktop.Notifications from the shell
   systemctl --user mask waybar.service mako.service
   systemctl --user enable tod-wallpaper-bg.service tod-wallpaper.timer hypridle.service
-  if [[ -x $HOME/.local/bin/vicinae ]]; then
-    systemctl --user enable vicinae.service
-  fi
 }
 
 step_system() {

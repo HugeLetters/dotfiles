@@ -96,6 +96,26 @@
     run rm -f "$apps/.hm-rescan"
   '';
 
+  # Vicinae's server, started with the session. Same unit as the one Vicinae ships, with the
+  # Nix binary. Settings stay with stow (../config/vicinae).
+  systemd.user.services.vicinae = {
+    Unit = {
+      Description = "Vicinae Launcher Daemon";
+      Documentation = "https://docs.vicinae.com";
+      After = [ "graphical-session.target" ];
+      Requires = [ "dbus.socket" ];
+      PartOf = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "${vicinae}/bin/vicinae server --replace";
+      ExecReload = "/bin/kill -HUP $MAINPID";
+      Restart = "always";
+      RestartSec = 60;
+      KillMode = "process";
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
+
   # Keep the current Home Manager generation and the 2 before it, weekly, then collect garbage.
   # Own units because `nix.gc` expires by age, not by count. Only this user's profiles.
   systemd.user.services.nix-keep-generations = {

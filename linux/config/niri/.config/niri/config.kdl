@@ -375,8 +375,8 @@ binds {
 
     // Suggested binds for running programs: terminal, app launcher, screen locker.
     Mod+T hotkey-overlay-title="Open a Terminal: ghostty" { spawn "ghostty"; }
-    Mod+D repeat=false hotkey-overlay-title="Launcher: Vicinae" { spawn-sh "$HOME/.local/bin/vicinae toggle"; }
-    Mod+Space repeat=false hotkey-overlay-title="Launcher: Vicinae" { spawn-sh "$HOME/.local/bin/vicinae toggle"; }
+    Mod+D repeat=false hotkey-overlay-title="Launcher: Vicinae" { spawn-sh "vicinae toggle"; }
+    Mod+Space repeat=false hotkey-overlay-title="Launcher: Vicinae" { spawn-sh "vicinae toggle"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: hyprlock" { spawn-sh "pidof hyprlock || exec hyprlock"; }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
