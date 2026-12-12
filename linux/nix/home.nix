@@ -21,7 +21,32 @@
 
     # GUI
     ghostty
+    kdePackages.kdenlive
+    krita
+    smile
+    (discord.override {
+      # Wayland when there is one (the snap ran with use-x11=false)
+      commandLineArgs = "--ozone-platform-hint=auto";
+    })
   ];
+
+  # Nix apps see Ubuntu's fonts: the Nix fontconfig only knows its own paths
+  fonts.fontconfig.enable = true;
+  xdg.configFile."fontconfig/conf.d/20-ubuntu-fonts.conf".text = ''
+    <?xml version="1.0"?>
+    <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+    <fontconfig>
+      <dir>/usr/share/fonts</dir>
+      <dir>/usr/local/share/fonts</dir>
+    </fontconfig>
+  '';
+
+  # Flatpaks that nixpkgs doesn't have, in the user installation. Zen stays a system Flatpak
+  # from install.sh (flatpak.txt), so never uninstall what isn't listed here.
+  services.flatpak = {
+    uninstallUnmanaged = false;
+    packages = [ "com.valvesoftware.SteamLink" ];
+  };
 
   # Keep the current Home Manager generation and the 2 before it, weekly, then collect garbage.
   # Own units because `nix.gc` expires by age, not by count. Only this user's profiles.

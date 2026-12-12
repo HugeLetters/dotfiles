@@ -7,13 +7,19 @@
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Declarative Flatpaks (user installation) for what nixpkgs doesn't have
+    nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
   };
 
   outputs =
-    { nixpkgs, home-manager, ... }:
+    { nixpkgs, home-manager, nix-flatpak, ... }:
     let
       system = "x86_64-linux";
-      pkgs = nixpkgs.legacyPackages.${system};
+      # Unfree packages are allowed one by one
+      pkgs = import nixpkgs {
+        inherit system;
+        config.allowUnfreePredicate = pkg: builtins.elem (nixpkgs.lib.getName pkg) [ "discord" ];
+      };
       # Read from the environment so nothing personal is committed; needs --impure
       username = builtins.getEnv "USER";
       homeDirectory = builtins.getEnv "HOME";
@@ -27,6 +33,7 @@
         home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
           modules = [
+            nix-flatpak.homeManagerModules.nix-flatpak
             ./home.nix
             { home = { inherit username homeDirectory; }; }
           ];
