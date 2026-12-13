@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sets up the machine described in README.md. Safe to run again.
-# Usage: ./install.sh [step...]
+# Usage: ./install.sh [--yes] [step...]   (--yes or DOTFILES_YES=1 answers every question "yes")
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -8,8 +8,10 @@ src="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles-src"
 all_steps=(apt nix stow wallpapers services system)
 
 say() { printf '\n== %s\n' "$*"; }
+yes=${DOTFILES_YES:-}
 ask() {
   local reply
+  [[ -z $yes ]] || { printf '%s [y/N] y\n' "$1"; return 0; }
   read -r -p "$1 [y/N] " reply
   [[ $reply == [yY]* ]]
 }
@@ -163,6 +165,10 @@ step_system() {
 }
 
 [[ $EUID -ne 0 ]] || { echo "Run as your own user; the script calls sudo itself." >&2; exit 1; }
+if [[ ${1:-} == --yes || ${1:-} == -y ]]; then
+  yes=1
+  shift
+fi
 steps=("$@")
 ((${#steps[@]})) || steps=("${all_steps[@]}")
 for step in "${steps[@]}"; do
