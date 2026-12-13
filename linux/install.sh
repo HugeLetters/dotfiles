@@ -5,9 +5,7 @@ set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 src="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles-src"
-niri_tag=v26.04
-satellite_tag=v0.8.3
-all_steps=(apt nix build stow wallpapers services system)
+all_steps=(apt nix stow wallpapers services system)
 
 say() { printf '\n== %s\n' "$*"; }
 ask() {
@@ -60,9 +58,11 @@ step_nix() {
     sudo tee /etc/tmpfiles.d/vicinae-input-server.conf >/dev/null
   sudo systemd-tmpfiles --create /etc/tmpfiles.d/vicinae-input-server.conf
   sudo usermod -aG input "$USER"
-  # Login entry "Niri (Nix)", beside "Niri" from the build step
-  sudo install -m755 "$here/system/usr/local/bin/niri-nix-session" /usr/local/bin/niri-nix-session
-  sudo install -m644 "$here/system/usr/share/wayland-sessions/niri-nix.desktop" /usr/share/wayland-sessions/niri-nix.desktop
+  # Login entry "Niri": niri from Home Manager
+  if ask "Add the Niri login entry (niri from Nix) to the login screen?"; then
+    sudo install -m755 "$here/system/usr/local/bin/niri-nix-session" /usr/local/bin/niri-nix-session
+    sudo install -m644 "$here/system/usr/share/wayland-sessions/niri.desktop" /usr/share/wayland-sessions/niri.desktop
+  fi
 }
 
 # Creates the @nix subvolume beside @ and mounts it at /nix with the same options as /
@@ -84,31 +84,6 @@ nix_subvolume() {
   echo "UUID=$uuid /nix btrfs $opts 0 0" | sudo tee -a /etc/fstab
   sudo systemctl daemon-reload
   sudo mount /nix
-}
-
-step_build() {
-  list apt-build.txt | xargs sudo apt-get install -y
-  command -v cargo >/dev/null || export PATH="$HOME/.cargo/bin:$PATH"
-  cargo --version >/dev/null 2>&1 || rustup default stable
-  mkdir -p "$src"
-
-  if [[ $(niri --version 2>/dev/null) != *"(${niri_tag})"* ]]; then
-    [[ -d $src/niri ]] || git clone --depth 1 --branch "$niri_tag" https://github.com/niri-wm/niri "$src/niri"
-    (cd "$src/niri" && cargo build --release --locked)
-    local res=$src/niri/resources
-    sudo install -Dm755 "$src/niri/target/release/niri" /usr/local/bin/niri
-    sudo install -Dm755 "$res/niri-session" /usr/local/bin/niri-session
-    sudo install -Dm644 "$res/niri.desktop" /usr/share/wayland-sessions/niri.desktop
-    sudo install -Dm644 "$res/niri-portals.conf" /usr/local/share/xdg-desktop-portal/niri-portals.conf
-    sudo install -Dm644 "$res/niri.service" /etc/systemd/user/niri.service
-    sudo install -Dm644 "$res/niri-shutdown.target" /etc/systemd/user/niri-shutdown.target
-  fi
-
-  if [[ ! -x /usr/local/bin/xwayland-satellite ]]; then
-    local root=$src/xwayland-satellite
-    cargo install --locked --git https://github.com/Supreeeme/xwayland-satellite --tag "$satellite_tag" --root "$root"
-    sudo install -Dm755 "$root/bin/xwayland-satellite" /usr/local/bin/xwayland-satellite
-  fi
 }
 
 step_stow() {

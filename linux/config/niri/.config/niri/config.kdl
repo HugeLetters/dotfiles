@@ -275,10 +275,8 @@ spawn-at-startup "shell-start"
 // Could later be replaced by a Quickshell-provided agent.
 spawn-at-startup "/usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1"
 
-// X11 apps run through xwayland-satellite; niri starts it on demand when an X11 app connects.
-xwayland-satellite {
-    path "/usr/local/bin/xwayland-satellite"
-}
+// X11 apps run through xwayland-satellite (from Nix); niri finds it on PATH and starts it on demand
+// when an X11 app connects.
 
 // Notifications come from the shell above (it owns org.freedesktop.Notifications).
 

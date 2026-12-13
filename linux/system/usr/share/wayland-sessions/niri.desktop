@@ -1,6 +1,6 @@
 [Desktop Entry]
-Name=Niri (Nix)
-Comment=niri from Nix (Home Manager)
+Name=Niri
+Comment=A scrollable-tiling Wayland compositor (from Nix)
 Exec=/usr/local/bin/niri-nix-session
 Type=Application
 DesktopNames=niri

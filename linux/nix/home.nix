@@ -1,9 +1,9 @@
 { pkgs, lib, vicinae, ... }:
 
 let
-  # niri from Nix, on trial as a second login session "Niri (Nix)" beside the source-built one.
-  # Its own unit names (niri-nix.service, niri-nix-shutdown.target), so the two never clash, and
-  # no `niri` on PATH yet. The GPU drivers come from targets.genericLinux.gpu (/run/opengl-driver).
+  # niri's own niri-session, with the units under other names (niri-nix.service,
+  # niri-nix-shutdown.target) that nothing else on the system uses. The GPU drivers come from
+  # targets.genericLinux.gpu (/run/opengl-driver).
   niriNixSession = pkgs.runCommand "niri-nix-session" { } ''
     mkdir -p $out/bin
     sed -e 's/niri\.service/niri-nix.service/g' \
@@ -39,7 +39,11 @@ in
     awww
     quickshell
     vicinae
-    # Started by /usr/local/bin/niri-nix-session (../system), the "Niri (Nix)" login entry
+    # The compositor, its portal config (share/xdg-desktop-portal/niri-portals.conf, found through
+    # XDG_DATA_DIRS) and `niri msg`; niri starts xwayland-satellite from PATH for X11 apps
+    niri
+    xwayland-satellite
+    # Started by /usr/local/bin/niri-nix-session (../system), the "Niri" login entry
     niriNixSession
 
     # GUI
