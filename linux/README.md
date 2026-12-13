@@ -26,6 +26,7 @@ Ubuntu 26.04 on Btrfs, with the [niri](https://github.com/niri-wm/niri) 26.04 co
 ```sh
 ./install.sh              # every step, in order
 ./install.sh stow         # or only the steps you name
+./install.sh --yes        # answer every question yes (or DOTFILES_YES=1), for unattended runs
 ```
 
 | Step | Does |
@@ -39,7 +40,7 @@ Ubuntu 26.04 on Btrfs, with the [niri](https://github.com/niri-wm/niri) 26.04 co
 
 Running it again is safe: finished work is skipped. Log out and pick **Niri** on the login screen.
 
-The script was written from a working machine and hasn't been run on a fresh install.
+Tested from scratch on a fresh Ubuntu 26.04 VM (ext4, so the Btrfs parts skip themselves): `ubuntu-desktop-minimal`, then `./install.sh --yes` twice; niri started from gdm autologin. The Btrfs, snapper and touchpad parts need real hardware.
 
 ## Apps
 
