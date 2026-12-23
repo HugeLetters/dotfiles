@@ -106,6 +106,8 @@ step_stow() {
 
 step_wallpapers() {
   "$here/scripts/fetch-wallpapers.sh"
+  # creates current.jpg and lock.jpg, so hyprlock and gdm have a picture before the first niri login
+  "$here/config/tod-wallpaper/.local/bin/tod-wallpaper"
 }
 
 step_services() {
@@ -153,7 +155,7 @@ step_system() {
     sudo install -Dm644 "$sys/usr/share/gdm/dconf/95-tod-wallpaper" /usr/share/gdm/dconf/95-tod-wallpaper
     sudo systemctl daemon-reload
     sudo systemctl enable --now "tod-wallpaper-login@$USER.path"
-    [[ ! -e ~/.local/share/tod-wallpaper/current.jpg ]] || sudo systemctl start "tod-wallpaper-login@$USER.service"
+    [[ ! -e ~/.local/share/tod-wallpaper/lock.jpg ]] || sudo systemctl start "tod-wallpaper-login@$USER.service"
     # Compiles the greeter's dconf database; gdm reads it at the next login screen
     sudo /usr/share/gdm/generate-config
   fi

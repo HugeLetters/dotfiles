@@ -11,7 +11,7 @@ Ubuntu 26.04 on Btrfs, with the [niri](https://github.com/niri-wm/niri) 26.04 co
 | hyprlock | lock screen | [config/hypr](config/hypr/.config/hypr/hyprlock.conf) |
 | hypridle | dims after 4 min, locks after 5, turns the display off after 7; locks before sleep | [config/hypridle](config/hypridle) |
 | awww | draws the wallpaper and cross-fades between pictures | Nix |
-| tod-wallpaper | desktop and lock wallpaper that follows the sun | [config/tod-wallpaper](config/tod-wallpaper) |
+| tod-wallpaper | desktop, lock and login wallpaper that follows the sun | [config/tod-wallpaper](config/tod-wallpaper) |
 | shell | own Quickshell bar, notifications and control centre; niri starts it at login with `shell-start`, which runs `qs` from Nix | [shell](shell/README.md), [config/shell](config/shell) |
 | xdg-desktop-portal | portal for apps (Ubuntu's, GNOME and GTK backends) | [config/portal](config/portal): starts the GTK backend before the portal, so a backend request left over from logout can't stall apps for 2 min after login |
 | Quickshell | runtime of the shell (Nix) | [nix/home.nix](nix/home.nix) |
@@ -86,6 +86,6 @@ waybar and mako stay installed (`packages/apt.txt`). Revert the commit that swit
 
 ## Other
 
-- Pick the wallpaper set: `echo coast > ~/.config/tod-wallpaper/set` (`mix` by default, `hakodate`, `lakeside` or `coast`). The change shows at the next timer run.
+- Pick the wallpaper sets: `echo coast > ~/.config/tod-wallpaper/set` for the desktop and `echo lakeside > ~/.config/tod-wallpaper/lock-set` for the lock and login screens (`mix`, `hakodate`, `lakeside` or `coast`). The repo sets `mix` and `hakodate`; without `lock-set` all screens use the desktop set. The change shows at the next timer run. Both files are links into the repo, so this edits the repo's copy.
 - Vicinae rewrites `settings.json` when you change settings in its window, so check `git diff` afterwards.
 - [scripts/touchpad-rate](scripts/touchpad-rate) measures the touchpad's report rate (run with sudo).

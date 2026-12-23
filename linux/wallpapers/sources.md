@@ -3,7 +3,7 @@
 Not committed. [fetch-wallpapers.sh](../scripts/fetch-wallpapers.sh) renders them as 1920x1080 pictures
 into `~/.local/share/tod-wallpaper`.
 
-## mix (default)
+## mix (desktop)
 
 Wikimedia Commons and Pexels originals, scaled to 1920 wide and cropped to 1080 rows. No colour changes.
 
@@ -16,7 +16,7 @@ Wikimedia Commons and Pexels originals, scaled to 1920 wide and cropped to 1080 
 | dusk | [People walking on a narrow alley in Japan](https://www.pexels.com/photo/people-walking-on-a-narrow-alley-in-japan-7526795/) | Satoshi Hirayama | [Pexels](https://www.pexels.com/license/) |
 | night | [Wet back alley](https://www.pexels.com/photo/empty-concrete-building-2105239/) | Aleksandar Pasaric | [Pexels](https://www.pexels.com/license/) |
 
-## hakodate
+## hakodate (lock and login screens)
 
 Hakodate, Japan, from Mount Hakodate: photos by four people, taken in different years. Each one was
 warped (perspective and lens distortion), cropped and scaled down so that they line up. No colour changes. The CC BY-SA
