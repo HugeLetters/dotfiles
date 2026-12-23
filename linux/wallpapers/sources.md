@@ -5,7 +5,7 @@ into `~/.local/share/tod-wallpaper`.
 
 ## mix (default)
 
-Wikimedia Commons originals, scaled to 1920 wide and cropped to 1080 rows. No colour changes.
+Wikimedia Commons and Pexels originals, scaled to 1920 wide and cropped to 1080 rows. No colour changes.
 
 | Phase | Picture | Author | Licence |
 |---|---|---|---|
@@ -13,8 +13,8 @@ Wikimedia Commons originals, scaled to 1920 wide and cropped to 1080 rows. No co
 | morning | [Chimney Rock Trail, Point Reyes](https://commons.wikimedia.org/wiki/File:Chimney_Rock_Trail_Point_Reyes_December_2016_panorama_1.jpg) | [King of Hearts](https://commons.wikimedia.org/wiki/User:King_of_Hearts) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | day | [ISS046-E-3699, Gulf of Alaska](https://commons.wikimedia.org/wiki/File:ISS046-E-3699.JPG) | NASA Johnson Space Center | Public domain |
 | afternoon | [Olkhon Island capes, Lake Baikal](https://commons.wikimedia.org/wiki/File:Olkhon_Island,_Capes,_cliffs_at_sunset,_Lake_Baikal,_Russia.jpg) | [Vyacheslav Argenberg](https://commons.wikimedia.org/wiki/User:Argenberg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| dusk | [Florida at night, iss072e189824](https://commons.wikimedia.org/wiki/File:Iss072e189824_(Nov_17,_2024)_--_As_the_International_Space_Station_soared_257_miles_above,_NASA_astronaut_Suni_Williams_captured_this_image_of_Florida_at_night.jpg) | NASA/Suni Williams | Public domain |
-| night | [Sunrise, aurora and city lights over northern Europe](https://commons.wikimedia.org/wiki/File:ISS-43_Earth_sunrise,_aurora_and_sparling_cities_in_northern_Europe.jpg) | NASA | Public domain |
+| dusk | [People walking on a narrow alley in Japan](https://www.pexels.com/photo/people-walking-on-a-narrow-alley-in-japan-7526795/) | Satoshi Hirayama | [Pexels](https://www.pexels.com/license/) |
+| night | [Wet back alley](https://www.pexels.com/photo/empty-concrete-building-2105239/) | Aleksandar Pasaric | [Pexels](https://www.pexels.com/license/) |
 
 ## lakeside and coast
 
