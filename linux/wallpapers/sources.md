@@ -16,6 +16,19 @@ Wikimedia Commons and Pexels originals, scaled to 1920 wide and cropped to 1080 
 | dusk | [People walking on a narrow alley in Japan](https://www.pexels.com/photo/people-walking-on-a-narrow-alley-in-japan-7526795/) | Satoshi Hirayama | [Pexels](https://www.pexels.com/license/) |
 | night | [Wet back alley](https://www.pexels.com/photo/empty-concrete-building-2105239/) | Aleksandar Pasaric | [Pexels](https://www.pexels.com/license/) |
 
+## hakodate
+
+Hakodate, Japan, from Mount Hakodate: photos by four people, taken in different years. Each one was
+warped (perspective and lens distortion), cropped and scaled down so that they line up. No colour changes. The CC BY-SA
+licences apply to the altered pictures too.
+
+| Phase | Picture | Author | Licence |
+|---|---|---|---|
+| day | [View from Mt. Hakodate, 27 April 2016](https://commons.wikimedia.org/wiki/File:View_from_Mt.Hakodate_(Hakodateyama),Hakodate_Hokkaido,_Japan_27_April_2016_-_panoramio.jpg) | ::::=UT=:::: | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| sunset | [View from Mt. Hakodate in sunset time](https://commons.wikimedia.org/wiki/File:View_from_Mt.Hakodate_in_sunset_time.jpg) | 掬茶 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| dawn, dusk | [View from Mount Hakodate at night, 28 April 2017](https://commons.wikimedia.org/wiki/File:2017-04-28_View_from_Mount_Hakodate_at_night.jpg) | Perry Li | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
+| night | [Mount Hakodate night view](https://commons.wikimedia.org/wiki/File:Mount-Hakodate_Night-view.jpg) | MaedaAkihiko | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+
 ## lakeside and coast
 
 Each 8K "Tonemapped JPG" panorama is cut to a view and colour-graded. All are Poly Haven HDRIs, licence [CC0 1.0](https://polyhaven.com/license) (public domain).

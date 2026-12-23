@@ -5,7 +5,8 @@ Points current.jpg at the picture for the sun's position.
   --apply  also cross-fade the desktop and a running hyprlock, if the picture changed
   --show   draw current.jpg without a fade (used when awww-daemon starts)
 Pick a set by writing its folder name to ~/.config/tod-wallpaper/set. A set has
-dawn, day, dusk and night; "morning" and "afternoon" are optional.
+dawn, day, dusk and night; "morning", "afternoon" and "sunset" are optional.
+"sunset" shows in the evening from a sun height of 8 degrees until the sun sets.
 Location is the time zone's reference city (/usr/share/zoneinfo/zone1970.tab).
 """
 import datetime as dt, math, os, re, subprocess, sys, time
@@ -47,12 +48,15 @@ def sun(t, lat, lon):
     return math.degrees(e), math.degrees(ha), math.degrees(half)
 
 
-def phase(t, lat, lon):
+def phase(t, lat, lon, sunset=False):
     e, ha, half = sun(t, lat, lon)
     if e < -6:
         return "night"
     if ha < 0 and e < 8:
         return "dawn"
+    # -0.833: the sun's upper edge is on the horizon
+    if sunset and ha > 0 and -0.833 <= e < 8:
+        return "sunset"
     if ha > 0 and e < 2:
         return "dusk"
     # Position in the day: -1 sunrise, 0 solar noon, 1 sunset
@@ -72,7 +76,8 @@ def draw(path, *transition):
 def main():
     link = base / "current.jpg"
     name = conf.read_text().strip() if conf.exists() else "mix"
-    want = picture(name, phase(dt.datetime.now(dt.timezone.utc), *location()))
+    now = dt.datetime.now(dt.timezone.utc)
+    want = picture(name, phase(now, *location(), sunset=(base / name / "sunset.jpg").exists()))
     changed = not link.is_symlink() or os.readlink(link) != str(want)
     if changed:
         tmp = base / ".current.tmp"

@@ -86,6 +86,6 @@ waybar and mako stay installed (`packages/apt.txt`). Revert the commit that swit
 
 ## Other
 
-- Pick the wallpaper set: `echo coast > ~/.config/tod-wallpaper/set` (`mix` by default, `lakeside` or `coast`). The change shows at the next timer run.
+- Pick the wallpaper set: `echo coast > ~/.config/tod-wallpaper/set` (`mix` by default, `hakodate`, `lakeside` or `coast`). The change shows at the next timer run.
 - Vicinae rewrites `settings.json` when you change settings in its window, so check `git diff` afterwards.
 - [scripts/touchpad-rate](scripts/touchpad-rate) measures the touchpad's report rate (run with sudo).
