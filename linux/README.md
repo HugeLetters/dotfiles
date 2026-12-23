@@ -87,5 +87,6 @@ waybar and mako stay installed (`packages/apt.txt`). Revert the commit that swit
 ## Other
 
 - Pick the wallpaper sets: `echo coast > ~/.config/tod-wallpaper/set` for the desktop and `echo lakeside > ~/.config/tod-wallpaper/lock-set` for the lock and login screens (`mix`, `hakodate`, `lakeside` or `coast`). The repo sets `mix` and `hakodate`; without `lock-set` all screens use the desktop set. The change shows at the next timer run. Both files are links into the repo, so this edits the repo's copy.
+- Set `rotation` changes the pictures daily: mixed days (a photo per phase from `~/.local/share/tod-wallpaper/pool/<phase>/*.jpg`, plus `mix`) alternate with scene days (one folder `days/<name>/<phase>.jpg` all day). `tod-wallpaper --next` skips the current picture, `--status` shows what's up and when it changes. The top of [the script](config/tod-wallpaper/.local/bin/tod-wallpaper) has the rules.
 - Vicinae rewrites `settings.json` when you change settings in its window, so check `git diff` afterwards.
 - [scripts/touchpad-rate](scripts/touchpad-rate) measures the touchpad's report rate (run with sudo).
